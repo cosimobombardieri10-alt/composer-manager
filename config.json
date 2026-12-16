@@ -7,7 +7,7 @@
   "composition competition call for scores 2027",
   "wind orchestra composition competition 2027"
  ],
- "gemini_model": "gemini-2.5-flash",
+ "gemini_model": "gemini-3.5-flash-lite",
  "claude_model": "claude-sonnet-5-5",
  "strumenti": [
   "Flauto",
@@ -70,7 +70,7 @@
   {
    "nome": "openrouter",
    "url": "https://openrouter.ai/api/v1/chat/completions",
-   "modello": "meta-llama/llama-3.3-70b-instruct:free",
+   "modello": "openrouter/free"
    "chiave": "OPENROUTER_API_KEY"
   },
   {
