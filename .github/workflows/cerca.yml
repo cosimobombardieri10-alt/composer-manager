@@ -1,4 +1,3 @@
-
 name: Ricerca concorsi
 on:
   schedule: [{ cron: "0 5 * * *" }]
