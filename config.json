@@ -1,10 +1,23 @@
 {
- "siti": [],
+ "siti": ["https://live-composers.pantheonsite.io/", "https://ulysses-platform.eu/upcoming-and-open-opportunities",
+  "https://scorefol.io/opportunities/category/composition-competitions", "https://composersforum.org/opportunities",
+  "http://www.cidim.it/cidim/content/314710", "https://www.wfimc.org/", "https://www.musicalchairs.info/composer/competitions",
+  "https://www.cmc.ie/opportunities/composition-competitions", "https://www.facebook.com/groups/2865547287099010?locale=it_IT",
+  "https://www.facebook.com/groups/1637246779849751?locale=it_IT", "https://www.impuls.cc/competition", 
+ "https://www.composition.org/resources/current-calls-and-opportunities-for-composers/", 
+  "https://miz.org/en/musical-life/institutions/music-competitions/composers"],
  "query": [
-  "concorso internazionale di composizione bando 2027",
-  "composition competition call for scores 2027",
-  "wind orchestra composition competition 2027"
- ],
+  "bando concorso di composizione 2027",
+  "concorso di composizione per banda orchestra di fiati 2027",
+  "premio di composizione bando scadenza 2027",
+  "call for scores 2027 wind orchestra",
+  "international composition competition 2027 open to all ages",
+  "wind band composition contest 2027 deadline",
+  "call for scores 2027 ensemble",
+  "commission competition wind ensemble 2027",
+  "Kompositionswettbewerb 2027 Blasorchester",
+  "concours de composition 2027 orchestre d'harmonie", "Composition Competition 2027"]
+ ,
  "gemini_model": "gemini-3.5-flash-lite",
  "claude_model": "claude-sonnet-5-5",
  "strumenti": [
