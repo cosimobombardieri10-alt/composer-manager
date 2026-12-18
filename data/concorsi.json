@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-17",
+ "aggiornato": "2026-12-18",
  "concorsi": [
   {
    "name": "The Ruth Wales du Pont Collegiate Composition Competition",
@@ -379,6 +379,27 @@
    "allowed": [],
    "fonte": "openrouter",
    "trovato": "2026-12-17"
+  },
+  {
+   "name": "Luxembourg - International Percussion Competition Luxembourg",
+   "url": "https://www.wfimc.org/member-competition/luxembourg-international-percussion-competition-luxembourg",
+   "deadline": "2027-03-18",
+   "min": 0,
+   "max": 0,
+   "maxP": 0,
+   "minYear": 0,
+   "etaMin": 0,
+   "etaMax": 0,
+   "naz": "",
+   "fee": null,
+   "valuta": "€",
+   "stato": "",
+   "note": "Triennial competition for percussion ensembles (Duo, Trio, Quartet); 2027 edition for Mallet Duo.",
+   "allowed": [
+    "Percussioni"
+   ],
+   "fonte": "openrouter",
+   "trovato": "2026-12-18"
   }
  ]
 }
