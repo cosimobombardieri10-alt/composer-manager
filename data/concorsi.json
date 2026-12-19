@@ -1,25 +1,6 @@
 {
- "aggiornato": "2026-12-18",
+ "aggiornato": "2026-12-19",
  "concorsi": [
-  {
-   "name": "The Ruth Wales du Pont Collegiate Composition Competition",
-   "url": "https://scorefol.io/opportunities/category/composition-competitions",
-   "deadline": "2026-12-18",
-   "min": 0,
-   "max": 0,
-   "maxP": 0,
-   "minYear": 0,
-   "etaMin": 0,
-   "etaMax": 0,
-   "naz": "Stati Uniti",
-   "fee": 0,
-   "valuta": "€",
-   "stato": "",
-   "note": "American Pops Orchestra in partnership con Winterthur Museum; per compositori universitari statunitensi; gratuito per studenti; finalisti: viaggio pagato a Wilmington (DE); premio 5.000 USD",
-   "allowed": [],
-   "fonte": "openrouter",
-   "trovato": "2026-12-17"
-  },
   {
    "name": "9° Concorso Internazionale di Composizione 'Antonio Smareglia'",
    "url": "https://scorefol.io/opportunities/category/composition-competitions",
@@ -400,6 +381,67 @@
    ],
    "fonte": "openrouter",
    "trovato": "2026-12-18"
+  },
+  {
+   "name": "Shining Blue Dot NY, Inc. Call for Scores",
+   "url": "https://scorefol.io/opportunities/category/composition-competitions",
+   "deadline": "2026-12-31",
+   "min": 0,
+   "max": 0,
+   "maxP": 1,
+   "minYear": 0,
+   "etaMin": 0,
+   "etaMax": 0,
+   "naz": "",
+   "fee": 0,
+   "valuta": "€",
+   "stato": "Inedita",
+   "note": "Arrangiamento originale per violino solo dell'inno shaker 'Simple Gifts' per il 250° anniversario degli USA; opera selezionata premiere di Eiko Kano il 4/2/2027 alla gala di fondazione a Tokyo; premio 1.200 USD",
+   "allowed": [
+    "Violino"
+   ],
+   "fonte": "openrouter",
+   "trovato": "2026-12-19"
+  },
+  {
+   "name": "CALL FOR SCORES 2027 SOLO DOUBLE BASS",
+   "url": "https://ulysses-platform.eu/upcoming-and-open-opportunities",
+   "deadline": "2026-12-31",
+   "min": 0,
+   "max": 0,
+   "maxP": 0,
+   "minYear": 0,
+   "etaMin": 0,
+   "etaMax": 0,
+   "naz": "",
+   "fee": null,
+   "valuta": "€",
+   "stato": "",
+   "note": "Call for scores 2027 per contrabbasso solo",
+   "allowed": [
+    "Contrabbasso"
+   ],
+   "fonte": "openrouter",
+   "trovato": "2026-12-19"
+  },
+  {
+   "name": "Re_Cre@ Competition 2027",
+   "url": "https://ulysses-platform.eu/upcoming-and-open-opportunities",
+   "deadline": "2027-01-11",
+   "min": 0,
+   "max": 0,
+   "maxP": 0,
+   "minYear": 0,
+   "etaMin": 0,
+   "etaMax": 0,
+   "naz": "",
+   "fee": null,
+   "valuta": "€",
+   "stato": "",
+   "note": "",
+   "allowed": [],
+   "fonte": "openrouter",
+   "trovato": "2026-12-19"
   }
  ]
 }
