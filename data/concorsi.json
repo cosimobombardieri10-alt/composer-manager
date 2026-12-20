@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-19",
+ "aggiornato": "2026-12-20",
  "concorsi": [
   {
    "name": "9° Concorso Internazionale di Composizione 'Antonio Smareglia'",
@@ -442,6 +442,70 @@
    "allowed": [],
    "fonte": "openrouter",
    "trovato": "2026-12-19"
+  },
+  {
+   "name": "Muntra Musikanter Mail Choir Composition Competition",
+   "url": "https://scorefol.io/opportunities/category/composition-competitions",
+   "deadline": "2026-12-30",
+   "min": 0,
+   "max": 0,
+   "maxP": 0,
+   "minYear": 0,
+   "etaMin": 0,
+   "etaMax": 0,
+   "naz": "",
+   "fee": 0,
+   "valuta": "€",
+   "stato": "",
+   "note": "We are looking for new masterpieces for male choir that possess \"classic potential\"—works that could stand the test of time alongside legends like Sibelius, Kuula, and Palmgren.",
+   "allowed": [
+    "Coro"
+   ],
+   "fonte": "openrouter",
+   "trovato": "2026-12-20"
+  },
+  {
+   "name": "Institute for Choral Creativity (William Baker Choral Foundation) 7th Annual Composition Competition",
+   "url": "https://scorefol.io/opportunities/category/composition-competitions",
+   "deadline": "2026-12-31",
+   "min": 0,
+   "max": 0,
+   "maxP": 0,
+   "minYear": 0,
+   "etaMin": 0,
+   "etaMax": 0,
+   "naz": "",
+   "fee": 0,
+   "valuta": "€",
+   "stato": "",
+   "note": "The ICC invites submissions of choral works from composers of any age, race, gender, or nationality; applicants’ only restrictions are that they may not be current members of any William Baker Choral Foundation ensembles and they cannot have previously won first or second prize.",
+   "allowed": [
+    "Coro"
+   ],
+   "fonte": "openrouter",
+   "trovato": "2026-12-20"
+  },
+  {
+   "name": "The International Tuba/Euphonium Composition Contest",
+   "url": "https://scorefol.io/opportunities/category/composition-competitions",
+   "deadline": "2026-12-31",
+   "min": 0,
+   "max": 0,
+   "maxP": 0,
+   "minYear": 0,
+   "etaMin": 0,
+   "etaMax": 0,
+   "naz": "",
+   "fee": 0,
+   "valuta": "€",
+   "stato": "",
+   "note": "The International Tuba/Euphonium Composition Contest is a competition geared toward generating new repertoire for the Tuba Euphonium Ensemble and highlighting the composers who write for it.",
+   "allowed": [
+    "Tuba",
+    "Euphonium"
+   ],
+   "fonte": "openrouter",
+   "trovato": "2026-12-20"
   }
  ]
 }
