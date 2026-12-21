@@ -19,3 +19,5 @@ Actions → Ricerca concorsi → Run workflow. Non usare «Re-run» sulle vecchi
 ## Versione Android
 - Installazione immediata: dal telefono apri l'app in Chrome, sezione **Android**, pulsante «Installa l'app su Android».
 - File APK (facoltativo, gratuito): 1) vai su pwabuilder.com e incolla l'indirizzo dell'app; 2) «Package for stores» → Android → genera il pacchetto e scarica lo zip; 3) nel repository: Releases → Create a new release → carica il file `.apk`; 4) copia l'indirizzo del file e scrivilo in `config.json` nel campo `"android_apk_url"` (deve iniziare con https://). Nell'app compare il pulsante «Scarica APK». Senza il file `assetlinks.json` sul dominio principale l'app mostra una barra del browser in alto.
+
+https://cosimobombardieri10-alt.github.io/composer-manager/
