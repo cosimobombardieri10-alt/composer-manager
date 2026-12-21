@@ -1,28 +1,6 @@
 {
- "aggiornato": "2026-12-20",
+ "aggiornato": "2026-12-21",
  "concorsi": [
-  {
-   "name": "9° Concorso Internazionale di Composizione 'Antonio Smareglia'",
-   "url": "https://scorefol.io/opportunities/category/composition-competitions",
-   "deadline": "2026-12-20",
-   "min": 3,
-   "max": 10,
-   "maxP": 2,
-   "minYear": 0,
-   "etaMin": 0,
-   "etaMax": 0,
-   "naz": "",
-   "fee": 0,
-   "valuta": "€",
-   "stato": "",
-   "note": "Sez. A pianoforte solo (5-10 min); Sez. B voce e pianoforte (3-6 min), testo in it/fr/ing/sp/ted di pubblico dominio o del compositore; annunciata una terza sezione non dettagliata nel testo",
-   "allowed": [
-    "Pianoforte",
-    "Voce"
-   ],
-   "fonte": "openrouter",
-   "trovato": "2026-12-17"
-  },
   {
    "name": "New York Music Award 2027",
    "url": "https://scorefol.io/opportunities/category/composition-competitions",
@@ -141,28 +119,6 @@
    "note": "Concorso di musica elettronica; nel testo solo titolo e scadenza dall'elenco della piattaforma Ulysses, nessun altro dettaglio disponibile",
    "allowed": [
     "Elettronica / nastro"
-   ],
-   "fonte": "openrouter",
-   "trovato": "2026-12-17"
-  },
-  {
-   "name": "9° Concorso Internazionale di Composizione \"Antonio Smareglia\"",
-   "url": "https://scorefol.io/opportunities/category/composition-competitions",
-   "deadline": "2026-12-20",
-   "min": 3,
-   "max": 10,
-   "maxP": 2,
-   "minYear": 0,
-   "etaMin": 0,
-   "etaMax": 0,
-   "naz": "",
-   "fee": 0,
-   "valuta": "€",
-   "stato": "",
-   "note": "Sez. A pianoforte solo (5-10 min); Sez. B voce e pianoforte (3-6 min), testo in italiano/francese/inglese/spagnolo/tedesco di pubblico dominio o del compositore; annunciate tre sezioni (descrizione troncata)",
-   "allowed": [
-    "Pianoforte",
-    "Voce"
    ],
    "fonte": "openrouter",
    "trovato": "2026-12-17"
