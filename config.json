@@ -21,8 +21,28 @@
   "wind band composition contest 2027 deadline",
   "call for scores 2027 clarinet ensemble",
   "commission competition wind ensemble 2027",
+  "call for scores 2027 chamber ensemble unpublished work",
   "Kompositionswettbewerb 2027 Blasorchester",
-  "concours de composition 2027 orchestre d'harmonie"
+  "concours de composition 2027 orchestre d'harmonie",
+  "concurso de composición 2027 banda sinfónica",
+  "concurso internacional de composição 2027 orquestra de sopros",
+  "作曲コンクール 2027 吹奏楽 募集",
+  "国際作曲コンクール 2027 応募要項",
+  "конкурс композиторов 2027 духовой оркестр",
+  "международный конкурс композиции 2027 приём работ",
+  "مسابقة التأليف الموسيقي 2027 أوركسترا النفخ",
+  "مسابقة دولية للتأليف الموسيقي 2027 التقديم",
+  "作曲比赛 2027 管乐 征稿",
+  "国际作曲大赛 2027 征集作品",
+  "작곡 콩쿠르 2027 관악 공모",
+  "국제 작곡 콩쿠르 2027 접수",
+  "compositiewedstrijd 2027 harmonieorkest",
+  "konkurs kompozytorski 2027 orkiestra dęta",
+  "uluslararası beste yarışması 2027 bando",
+  "kompositionstävling 2027 blåsorkester",
+  "soutěž skladatelů 2027 dechový orchestr",
+  "διεθνής διαγωνισμός μουσικής σύνθεσης 2027",
+  "תחרות הלחנה בינלאומית 2027"
  ],
  "gemini_model": "gemini-3.5-flash-lite",
  "claude_model": "claude-sonnet-5-5",
@@ -244,5 +264,6 @@
    "musica contemporanea",
    "clarinetto"
   ]
- }
+ },
+ "google_client_id": ""
 }

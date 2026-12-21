@@ -43,7 +43,8 @@ const INSTR={"Legni": ["Flauto", "Ottavino", "Flauto contralto", "Flauto basso",
 const CATS=["Orchestra","Orchestra di fiati","Orchestra d’archi","Camera","Solista","Coro","Elettronica","Altro"],STATI=["Inedita","Eseguita","Pubblicata"],DIFF=["Facile","Medio","Avanzato","Virtuosistico"];
 let S={works:[],contests:[],templates:[],sites:[]},V="con",editing=null,showForm=false,pasting=null,scanMsg="";
 try{const r=localStorage.getItem("cm");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem("cm",JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem("cm",JSON.stringify(S))}catch(e){}};
+const save=()=>{saveLocal();pushSoon();gSoon()};
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=s=>Math.floor(s/60)+"’"+String(s%60).padStart(2,"0")+"”";
@@ -71,8 +72,9 @@ const readPerc=el=>el.querySelector('input[data-n="Percussioni"]')?.checked?[...
 function setOrg(el,org){el.querySelectorAll("input[data-n]").forEach(c=>{const n=c.dataset.n,l=c.parentNode,k=org[n]!=null?n:(org[n+" (opz.)"]!=null?n+" (opz.)":null);c.checked=k!==null;l.querySelector("input[type=number]").value=k!==null?org[k]:1;const op=l.querySelector("input.op");if(op)op.checked=k===n+" (opz.)"});syncPerc(el)}
 document.addEventListener("input",e=>{const t=e.target,b=t.closest&&t.closest("#og");if(b&&(t.dataset.n=="Percussioni"||(t.type=="number"&&t.parentNode.querySelector('input[data-n="Percussioni"]'))))syncPerc(b)});
 const MIG={"Flauto e Ottavino":"Flauto & Ottavino","Oboe e Corno inglese":"Oboe & Corno inglese","Clarinetto e Clarinetto basso":"Clarinetto & Clarinetto basso","Fagotto e Controfagotto":"Fagotto & Controfagotto"};
-S.works.forEach(w=>{for(const k in MIG)if(w.org&&w.org[k]!=null){w.org[MIG[k]]=w.org[k];delete w.org[k]}});
-S.contests.forEach(c=>{for(const k in MIG)if(c.allowed&&c.allowed[k]!=null){delete c.allowed[k];MIG[k].split(" & ").forEach(x=>c.allowed[x]=1)}});
+function migra(){S.works.forEach(w=>{for(const k in MIG)if(w.org&&w.org[k]!=null){w.org[MIG[k]]=w.org[k];delete w.org[k]}});
+S.contests.forEach(c=>{for(const k in MIG)if(c.allowed&&c.allowed[k]!=null){delete c.allowed[k];MIG[k].split(" & ").forEach(x=>c.allowed[x]=1)}})}
+migra();
 const inp=(id,lab,v,t="text",x="")=>`<div><label class="l">${lab}</label><input id="${id}" type="${t}" value="${esc(v)}" ${x}></div>`;
 
 /* ---------- COMPATIBILITÀ ---------- */
@@ -99,7 +101,7 @@ function wForm(){const w=S.works.find(x=>x.id==editing)||{org:{}};
  ${picker("og",w.org||{},false,w.perc)}
  <div class="row"><button data-a="saveW">Salva opera</button><button class="g" data-a="cancel">Annulla</button></div></div>`}
 function cat(){let h=`<div class="bar"><h2>Catalogo opere (${S.works.length})</h2><button data-a="newW">+ Nuova opera</button></div>`;
- if(showForm)h+=wForm();
+ h+=fileHTML()+gHTML();if(showForm)h+=wForm();
  if(!S.works.length&&!showForm)h+=`<p class="m">Nessuna opera. Aggiungine una oppure <a href="#" data-a="demo">inserisci l’esempio KOPA</a>.</p>`;
  return h+sbox()+`<div id="lst">`+catList()+`</div>`}
 function catList(){return S.works.filter(wm).map(w=>`<div class="card"><h3>${esc(w.titolo)}${w.sub?` <span class="m">· ${esc(w.sub)}</span>`:""}</h3>
@@ -184,6 +186,108 @@ function fProb(c){const f=F(),p=[];
  return p}
 function filtriHTML(){const f=F();return `<div class="card"><h3>Filtri di ricerca</h3><div class="f">${inp("fe","La tua età",f.eta||"","number")}${inp("fn","La tua nazionalità (es. Italia)",f.naz||"")}${inp("fm","Quota massima accettata",f.feeMax||"","number")}</div><div class="row"><label class="ch"><input type="checkbox" id="fg" ${f.gratis?"checked":""}> Solo gratuiti</label><label class="ch"><input type="checkbox" id="fh" ${f.nascondi?"checked":""}> Nascondi i non idonei</label></div><p class="m">I filtri valgono anche per Compatibilità, Notifiche e per la ricerca all’apertura. Campi vuoti = nessun filtro.</p></div>`}
 document.addEventListener("change",e=>{if(!["fe","fn","fm","fg","fh"].includes(e.target.id))return;S.filtri={eta:+$("#fe").value||0,naz:$("#fn").value.trim(),feeMax:+$("#fm").value||0,gratis:$("#fg").checked,nascondi:$("#fh").checked};save();render()});
+let fMsg="",fTxt="";
+const dati=()=>JSON.stringify({app:"composer-manager",versione:1,esportato:new Date().toISOString(),works:S.works,templates:S.templates,contests:S.contests,sites:S.sites,filtri:S.filtri||null},null,1);
+async function esporta(){const nome=`catalogo-opere-${new Date().toISOString().slice(0,10)}.json`,txt=dati();let d=null;
+ try{if(typeof claude!="undefined")d=await claude.use("downloads")}catch(e){}
+ if(d){try{await d.save({filename:nome,data:new Blob([txt],{type:"application/json"})});fMsg="Esportazione completata: "+nome;fTxt="";render();return}catch(e){if(e&&e.code=="declined")return}}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=nome;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ fTxt=txt;fMsg="Se il download non parte, copia il testo qui sotto e incollalo sull’altro dispositivo.";render()}
+function unisci(d){let n=0;
+ (d.works||[]).forEach(w=>{if(!w||!w.titolo)return;if(S.works.some(x=>x.id==w.id||(x.titolo==w.titolo&&x.anno==w.anno)))return;S.works.push({...w,id:w.id||uid()});n++});
+ (d.templates||[]).forEach(t=>{if(t&&t.name&&!S.templates.some(x=>x.name==t.name))S.templates.push({...t,id:t.id||uid()})});
+ (d.contests||[]).forEach(c=>{if(c&&c.name&&!S.contests.some(x=>x.name.toLowerCase()==c.name.toLowerCase()))S.contests.push({...c,id:c.id||uid()})});
+ (d.sites||[]).forEach(x=>{if(x&&x.url&&!S.sites.some(y=>y.url==x.url))S.sites.push({...x,id:x.id||uid()})});
+ if(d.filtri&&!S.filtri)S.filtri=d.filtri;return n}
+function importa(txt){try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.works))throw 0;const sost=($("#im")||{}).value=="s";
+  if(sost){S={works:d.works,contests:d.contests||[],templates:d.templates||[],sites:d.sites||[],filtri:d.filtri||undefined};fMsg=`Dati sostituiti: ${S.works.length} opere importate.`}
+  else{const n=unisci(d);fMsg=`Importazione completata: ${n} nuove opere aggiunte.`}
+  migra();save();fTxt=""}catch(e){fMsg="File o testo non valido: scegli un file esportato da Composer Manager."}render()}
+function fileHTML(){return `<div class="card"><b>Dati e sincronizzazione</b><p class="${SY.st=="sync"?"ok":"wr"}">${SY.st=="sync"?"Sincronizzazione automatica attiva: i dati sono legati al tuo account e si aggiornano su ogni dispositivo.":SY.st=="err"?"Sincronizzazione interrotta: i dati restano su questo dispositivo.":"Solo su questo dispositivo: la sincronizzazione con l’account non è disponibile qui."}</p><p class="m">Esporta un file e importalo sull’altro dispositivo: telefono e computer restano allineati senza reinstallare nulla. Il file contiene opere, template, concorsi e siti.</p><div class="row"><button data-a="expF">Esporta file</button><button class="g" data-a="impF">Importa file</button><select id="im" style="width:auto"><option value="u">Unisci ai dati attuali</option><option value="s">Sostituisci tutto</option></select></div><input type="file" id="fi" accept=".json,application/json" hidden>${fMsg?`<p class="ok">${esc(fMsg)}</p>`:""}<details ${fTxt?"open":""}><summary>Oppure copia e incolla come testo</summary><textarea id="ft" rows="3" placeholder="Il testo esportato compare qui; per importare incollalo e premi Importa da testo">${esc(fTxt)}</textarea><div class="row"><button class="g" data-a="impT">Importa da testo</button></div></details></div>`}
+document.addEventListener("change",e=>{if(e.target.id=="fi"){const f=e.target.files[0];if(f)f.text().then(importa).catch(()=>{fMsg="Impossibile leggere il file.";render()});e.target.value=""}});
+const KINDS=["works","contests","templates","sites","meta"];
+let DB=null,UID=null,SY={st:"local",init:{},last:{},t:null};
+try{SY.last=JSON.parse(localStorage.getItem("cm_last")||"{}")}catch(e){}
+const lastSave=()=>{try{localStorage.setItem("cm_last",JSON.stringify(SY.last))}catch(e){}};
+const arr=k=>k=="meta"?(S.filtri?[{id:"filtri",...S.filtri}]:[]):(S[k]||[]);
+const put=(k,a)=>{if(k=="meta"){const f=a.find(x=>x.id=="filtri");if(f){const{id,...r}=f;S.filtri=r}else delete S.filtri}else S[k]=a};
+const jmap=k=>{const m={};arr(k).forEach(x=>{if(x&&x.id)m[x.id]=JSON.stringify(x)});return m};
+const col=k=>DB.collection(`data/users/${UID}/lists/${k}`);
+function pushSoon(){if(!DB)return;clearTimeout(SY.t);SY.t=setTimeout(push,700)}
+async function push(){if(!DB||KINDS.some(k=>!SY.init[k]))return;
+ try{for(const k of KINDS){const cur=jmap(k),L=SY.last[k]=SY.last[k]||{};
+   for(const id in cur)if(L[id]!==cur[id]){await col(k).doc(id).set({j:cur[id]});L[id]=cur[id]}
+   for(const id of Object.keys(L))if(!(id in cur)){await col(k).doc(id).delete();delete L[id]}}
+  lastSave()}catch(e){SY.st="err";render()}}
+function onRemote(k,snap){if(snap.metadata.fromCache)return;
+ const L=SY.last[k]=SY.last[k]||{},cur=jmap(k);let a=arr(k).slice(),ch=false;
+ const idx=id=>a.findIndex(x=>x.id==id),rm=id=>{const i=idx(id);if(i>=0){a.splice(i,1);ch=true}},set=(id,o)=>{const i=idx(id);if(i<0)a.push(o);else a[i]=o;ch=true};
+ if(!SY.init[k]){const R={};snap.docs.forEach(d=>{try{R[d.id]=JSON.parse(d.data().j)}catch(e){}});
+  for(const id in R){const rj=JSON.stringify(R[id]),lj=cur[id];
+   if(lj===undefined){if(!(id in L)){set(id,R[id]);L[id]=rj}}
+   else if(lj===rj)L[id]=rj;
+   else if(L[id]!==rj){set(id,R[id]);L[id]=rj}}
+  for(const id in cur)if(!(id in R)&&(id in L)){rm(id);delete L[id]}
+  SY.init[k]=true}
+ else snap.docChanges().forEach(c=>{const id=c.doc.id;if(c.type=="removed"){rm(id);delete L[id];return}
+  let o;try{o=JSON.parse(c.doc.data().j)}catch(e){return}const rj=JSON.stringify(o);
+  if(cur[id]!==undefined&&cur[id]!==L[id]&&cur[id]!==rj)return;set(id,o);L[id]=rj});
+ if(ch){put(k,a);saveLocal();if(!showForm)render()}
+ lastSave();if(KINDS.every(x=>SY.init[x]))pushSoon()}
+async function startSync(){let u=null,d=null;
+ try{if(typeof claude=="undefined")return;u=await claude.use("user");d=await claude.use("db")}catch(e){return}
+ if(!u||!d)return;try{UID=await u.id()}catch(e){return}if(!UID)return;
+ DB=d;SY.st="sync";KINDS.forEach(k=>col(k).onSnapshot(sn=>onRemote(k,sn),()=>{SY.st="err";render()}));render()}
+const IN_CLAUDE=typeof claude!="undefined";
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let G={id:lsGet("cm_gid")||"",email:"",on:false,msg:"",tk:null,exp:0,busy:false,t:null},DL={};
+try{const x=JSON.parse(lsGet("cm_g")||"{}");G.on=!!x.on;G.email=x.email||"";DL=JSON.parse(lsGet("cm_dlast")||"{}")}catch(e){}
+const byId=(a,b)=>String(a.id)<String(b.id)?-1:1;
+const snapG=()=>({v:1,works:[...S.works].sort(byId),templates:[...S.templates].sort(byId),contests:[...S.contests].sort(byId),sites:[...S.sites].sort(byId),filtri:S.filtri||null});
+function gScript(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const x=document.createElement("script");x.src="https://accounts.google.com/gsi/client";x.onload=()=>res();x.onerror=()=>rej(new Error("script Google non caricato"));document.head.appendChild(x)})}
+async function gToken(inter){if(G.tk&&Date.now()<G.exp-60000)return G.tk;await gScript();
+ return new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:G.id,scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email",
+  callback:r=>{if(r.error)return rej(new Error(r.error));G.tk=r.access_token;G.exp=Date.now()+(+r.expires_in||3600)*1000;res(G.tk)},error_callback:e=>rej(new Error(e&&e.type||"accesso annullato"))});
+  tc.requestAccessToken({prompt:inter?"":"none"})})}
+const gf=async(u,o={})=>{const r=await fetch(u,{...o,headers:{...(o.headers||{}),authorization:"Bearer "+G.tk}});if(!r.ok)throw new Error("Drive "+r.status);return r};
+function mergeRemote(rem){let any=false;
+ for(const k of KINDS){const ra=k=="meta"?(rem.filtri?[{id:"filtri",...rem.filtri}]:[]):(Array.isArray(rem[k])?rem[k]:[]);
+  const R={};ra.forEach(x=>{if(x&&x.id)R[x.id]=x});const L=DL[k]=DL[k]||{},cur=jmap(k);let a=arr(k).slice(),ch=false;
+  const idx=id=>a.findIndex(x=>x.id==id),rm=id=>{const i=idx(id);if(i>=0){a.splice(i,1);ch=true}},set=(id,o)=>{const i=idx(id);if(i<0)a.push(o);else a[i]=o;ch=true};
+  for(const id in R){const rj=JSON.stringify(R[id]),lj=cur[id];
+   if(lj===undefined){if(!(id in L))set(id,R[id])}
+   else if(lj!==rj&&L[id]!==rj)set(id,R[id])}
+  for(const id in cur)if(!(id in R)&&(id in L))rm(id);
+  if(ch){put(k,a);any=true}}
+ if(any){migra();saveLocal()}return any}
+async function gSync(inter){if(!G.id||G.busy||IN_CLAUDE)return;G.busy=true;let ch=false;
+ try{await gToken(!!inter);
+  if(!G.email){const u=await(await gf("https://www.googleapis.com/oauth2/v3/userinfo")).json();G.email=u.email||""}
+  const q=encodeURIComponent("name='composer-manager.json'");
+  const l=await(await gf(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id)`)).json();
+  const id=l.files&&l.files[0]&&l.files[0].id;let rem=null,rtxt="";
+  if(id){rtxt=await(await gf(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).text();try{rem=JSON.parse(rtxt)}catch(e){rem=null}}
+  if(rem)ch=mergeRemote(rem);
+  const txt=JSON.stringify(snapG());
+  if(txt!==rtxt){
+   if(id)await gf(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:"PATCH",headers:{"content-type":"application/json"},body:txt});
+   else{const b="cmb"+Date.now(),body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:"composer-manager.json",parents:["appDataFolder"]})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${txt}\r\n--${b}--`;
+    await gf("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{"content-type":"multipart/related; boundary="+b},body})}}
+  DL={};KINDS.forEach(k=>DL[k]=jmap(k));lsSet("cm_dlast",JSON.stringify(DL));
+  G.on=true;lsSet("cm_g",JSON.stringify({on:true,email:G.email}));G.msg="Ultima sincronizzazione: "+new Date().toLocaleTimeString("it-IT")}
+ catch(e){G.msg="Sincronizzazione non riuscita ("+(e&&e.message||"errore")+"). Premi «Sincronizza ora» per accedere di nuovo."}
+ G.busy=false;if(!showForm&&(ch||V=="cat"))render()}
+function gSoon(){if(IN_CLAUDE||!G.on||!G.id)return;clearTimeout(G.t);G.t=setTimeout(()=>gSync(false),2000)}
+function gOut(){try{if(G.tk&&window.google)google.accounts.oauth2.revoke(G.tk,()=>{})}catch(e){}G.on=false;G.tk=null;G.email="";G.msg="Disconnesso da Google.";DL={};lsSet("cm_dlast","{}");lsSet("cm_g","{}")}
+function gHTML(){if(IN_CLAUDE)return `<p class="m">Per collegare un account Google usa la versione su GitHub dell’app: qui i dati seguono già il tuo account Claude.</p>`;
+ return `<div class="card"><b>Account Google</b>`+(!G.id?`<p class="m">Per salvare i dati nel tuo Google Drive serve un ID client Google, gratuito: crealo seguendo la guida e incollalo qui, una volta per dispositivo.</p><div class="row"><input id="gid" placeholder="123456-abc.apps.googleusercontent.com" style="flex:1;min-width:200px"><button data-a="gidS">Salva ID</button></div>`
+  :`<p class="${G.on?"ok":"wr"}">${G.on?`Collegato come ${esc(G.email||"account Google")}. I dati si sincronizzano da soli.`:"Non collegato."}</p><div class="row">${G.on?`<button data-a="gSyncNow">Sincronizza ora</button><button class="x" data-a="gOut">Esci</button>`:`<button data-a="gIn">Accedi con Google</button>`}<button class="g" data-a="gidX">Cambia ID client</button></div>`)
+  +(G.msg?`<p class="m">${esc(G.msg)}</p>`:"")+`<p class="m">I dati stanno in una cartella nascosta del tuo Google Drive, visibile solo a questa app. L’app non salva né vede la tua password.</p></div>`}
+async function startG(){if(IN_CLAUDE)return;
+ if(!G.id){try{const r=await fetch("config.json",{cache:"no-store"});const c=await r.json();if(c.google_client_id){G.id=c.google_client_id;render()}}catch(e){}}
+ if(G.id){gScript().catch(()=>{});if(G.on)gSync(false)}
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G.on&&G.id)gSync(false)});
+ setInterval(()=>{if(!document.hidden&&G.on&&G.id)gSync(false)},120000)}
 const views={cat,con,cmp,sch,not};
 const sName=s=>s.name||(()=>{try{return new URL(s.url).hostname.replace(/^www\./,"")}catch(e){return s.url}})();
 function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==V));$("#ql").innerHTML=S.sites.map(s=>`<a class="ch" style="text-decoration:none;color:var(--ac)" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(sName(s))}</a>`).join("");$("#v").innerHTML=views[V]()}
@@ -207,6 +311,13 @@ document.addEventListener("click",e=>{
  else if(a=="delS"){S.sites=S.sites.filter(x=>x.id!=id)}
  else if(a=="pasteS"){pasting=id;showForm=false;scanMsg=""}
  else if(a=="runS"){runScan(id);return}
+ else if(a=="expF"){esporta();return}
+ else if(a=="impF"){$("#fi").click();return}
+ else if(a=="impT"){importa($("#ft").value);return}
+ else if(a=="gidS"){const v=$("#gid").value.trim();if(!v)return;G.id=v;lsSet("cm_gid",v);gScript().catch(()=>{})}
+ else if(a=="gidX"){G.id="";G.on=false;G.tk=null;lsSet("cm_gid","");lsSet("cm_g","{}")}
+ else if(a=="gIn"||a=="gSyncNow"){gSync(true);return}
+ else if(a=="gOut"){gOut()}
  else if(a=="exp"){$("#bk").value=JSON.stringify(S);return}
  else if(a=="imp"){try{const d=JSON.parse($("#bk").value);if(d.works&&d.contests){S=Object.assign({works:[],contests:[],templates:[],sites:[]},d)}}catch(x){return}}
  save();render()});
@@ -214,6 +325,8 @@ document.addEventListener("change",e=>{if(e.target.id=="tp"){const t=S.templates
 function readForm(){const ids=["t","sb","an","dm","ds","ct","st","df","pr","ed","lk"];const o={};ids.forEach(i=>o[i]=$("#"+i).value);o.org=readOrg($("#og"));o.perc=readPerc($("#og"));return o}
 function restore(o){Object.keys(o).forEach(i=>{if(i!="org"&&i!="perc")$("#"+i).value=o[i]});setOrg($("#og"),o.org);$("#og").querySelectorAll("input.pp").forEach((x,i)=>x.value=(o.perc||[])[i]||"")}
 render();
+startSync();
+startG();
 async function carica(){try{const m=location.hostname.match(/^(.+)\.github\.io$/),p=location.pathname.split("/")[1];
 const u=m&&p?`https://raw.githubusercontent.com/${m[1]}/${p}/main/data/concorsi.json`:"data/concorsi.json";
 const r=await fetch(u,{cache:"no-store"});if(!r.ok)return;const d=await r.json();let n=0;

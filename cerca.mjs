@@ -28,7 +28,7 @@ function gruppi(a) {
   for (const t of a) { if (cur && cur.length + t.length > max) { g.push(cur); cur = "" } cur += t }
   if (cur) g.push(cur); return g.length ? g : [""];
 }
-const pausa = ms => new Promise(r => setTimeout(r, ms));
+const pausa = ms => new Promise(r => setTimeout(r, process.env.CM_PAUSA !== undefined ? +process.env.CM_PAUSA : ms));
 async function perGruppi(f) {
   const tutti = []; let ok = 0, ultimo;
   for (const g of GR) {
@@ -113,8 +113,10 @@ async function agente() {
   const T = !!process.env.TAVILY_API_KEY;
   if (!T && !process.env.GEMINI_API_KEY) return null;
   const A = cfg.agente || {}, giri = A.giri || 2, perGiro = A.query_per_giro || 6, maxPag = A.pagine_per_giro || 12;
-  const usate = new Set(), viste = new Set(), trovati = [];
-  let queries = cfg.query.slice(0, perGiro);
+  const usate = new Set(), viste = new Set(), trovati = []; let ok = 0;
+  // con molte parole chiave, ogni giorno ne usa un gruppo diverso: in pochi giorni le copre tutte
+  const inizio = (Math.floor(Date.now() / 864e5) * perGiro) % cfg.query.length;
+  let queries = Array.from({ length: Math.min(perGiro, cfg.query.length) }, (_, i) => cfg.query[(inizio + i) % cfg.query.length]);
   for (let g = 1; g <= giri && queries.length; g++) {
     const pagine = [];
     for (const q of queries) {
@@ -122,6 +124,7 @@ async function agente() {
       try {
         if (T) { for (const r of await tavily(q, 5)) if (r.url && !viste.has(r.url) && pagine.length < maxPag) { viste.add(r.url); pagine.push(r) } }
         else { trovati.push(...await geminiCerca(q)); await pausa(4000) }
+        ok++;
       } catch (e) { console.error("agente:", e.message) }
     }
     const testi = [];
@@ -131,7 +134,7 @@ async function agente() {
       testi.push(`\nFONTE: ${r.url}\n${t}\n`);
     }
     for (const gr of testi.length ? gruppi(testi) : []) {
-      try { trovati.push(...estrai(await chat(`Dal testo di queste pagine estrai i concorsi di composizione musicale. ${schema}\n\nTESTO:\n${gr}`), "agente")) } catch (e) { console.error("agente:", e.message) }
+      try { trovati.push(...estrai(await chat(`Dal testo di queste pagine estrai i concorsi di composizione musicale. ${schema}\n\nTESTO:\n${gr}`), "agente")); ok++ } catch (e) { console.error("agente:", e.message) }
       await pausa(4000);
     }
     if (g < giri) {
@@ -141,6 +144,7 @@ async function agente() {
       } catch { queries = [] }
     }
   }
+  if (!ok) throw new Error("Agente: nessuna ricerca è riuscita (controlla le chiavi e i modelli)");
   console.log(`agente: ${usate.size} query, ${viste.size} pagine lette`);
   return trovati;
 }
