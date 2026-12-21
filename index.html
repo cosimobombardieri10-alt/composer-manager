@@ -2,6 +2,9 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Composer Manager</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7a2e2e">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Gestionale per compositori: catalogo delle opere con organico strumento per strumento e template, elenco dei concorsi di composizione con link e scadenze, controllo di compatibilità tra opere e bandi, scadenziario e notifiche. Aspetto sobrio, chiaro e scuro. Simile a un database personale di catalogo e call for scores.">
 <style>
 :root{--bg:#faf8f4;--sf:#fff;--tx:#1d1b18;--mu:#6d675e;--bd:#e3ddd2;--ac:#7a2e2e;--ok:#2f6b3f;--wr:#a8641a;--er:#a33;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -34,7 +37,7 @@ a{color:var(--ac)}ul{margin:4px 0;padding-left:18px}details summary{cursor:point
 </style></head><body>
 <header><h1>Composer Manager<small>catalogo · concorsi · compatibilità</small></h1></header>
 <nav>
-<button data-t="cat">Catalogo opere</button><button data-t="con">Concorsi</button><button data-t="cmp">Compatibilità</button><button data-t="sch">Scadenziario</button><button data-t="not">Notifiche</button>
+<button data-t="cat">Catalogo opere</button><button data-t="con">Concorsi</button><button data-t="cmp">Compatibilità</button><button data-t="sch">Scadenziario</button><button data-t="not">Notifiche</button><button data-t="and">Android</button>
 </nav>
 <div id="ql" style="max-width:900px;margin:10px auto 0;padding:0 16px;display:flex;gap:6px;flex-wrap:wrap"></div>
 <main id="v"></main>
@@ -285,11 +288,23 @@ function gHTML(){if(IN_CLAUDE)return `<p class="m">Per collegare un account Goog
   :`<p class="${G.on?"ok":"wr"}">${G.on?`Collegato come ${esc(G.email||"account Google")}. I dati si sincronizzano da soli.`:"Non collegato."}</p><div class="row">${G.on?`<button data-a="gSyncNow">Sincronizza ora</button><button class="x" data-a="gOut">Esci</button>`:`<button data-a="gIn">Accedi con Google</button>`}</div>`)
   +(G.msg?`<p class="m">${esc(G.msg)}</p>`:"")+`<p class="m">Ognuno accede con il proprio account Google e i dati vanno nel suo Drive, in una cartella nascosta visibile solo a questa app e separata da quella degli altri. L’app non salva né vede la password.</p>${own}</div>`}
 async function startG(){if(IN_CLAUDE)return;
- if(!G.id){try{const r=await fetch("config.json",{cache:"no-store"});const c=await r.json();if(c.google_client_id){G.id=c.google_client_id;G.cfg=true;render()}}catch(e){}}
+ try{const r=await fetch("config.json",{cache:"no-store"});const c=await r.json();if(!G.id&&c.google_client_id){G.id=c.google_client_id;G.cfg=true}if(c.android_apk_url&&/^https:\/\//.test(c.android_apk_url))AND.apk=c.android_apk_url;if(!showForm)render()}catch(e){}
+ try{if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
  if(G.id){gScript().catch(()=>{});if(G.on)gSync(false)}
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G.on&&G.id)gSync(false)});
  setInterval(()=>{if(!document.hidden&&G.on&&G.id)gSync(false)},120000)}
-const views={cat,con,cmp,sch,not};
+let AND={apk:"",ip:null,inst:false,msg:""};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();AND.ip=e;if(V=="and")render()});
+window.addEventListener("appinstalled",()=>{AND.inst=true;AND.ip=null;AND.msg="";if(V=="and")render()});
+async function andInst(){const isA=/Android/i.test(navigator.userAgent);
+ if(AND.ip){try{await AND.ip.prompt();const c=await AND.ip.userChoice;AND.msg=c&&c.outcome=="accepted"?"Installazione avviata: trovi l’icona nella schermata Home.":"Installazione annullata."}catch(e){AND.msg="Installazione non riuscita."}AND.ip=null}
+ else AND.msg=isA?"Apri il menu ⋮ di Chrome e scegli «Installa app» (o «Aggiungi a schermata Home»).":"Apri questa pagina da Chrome su un telefono Android e ripeti. Su iPhone: Condividi → Aggiungi a Home.";
+ render()}
+function andr(){const inst=AND.inst||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches),isA=/Android/i.test(navigator.userAgent);
+ if(IN_CLAUDE)return `<h2 style="margin-bottom:12px">Versione Android</h2><div class="card"><p>Questa è la versione dentro Claude: su Android la apri dall’app Claude con lo stesso account e i dati si sincronizzano da soli.</p><p class="m">Per installare Composer Manager come app a sé stante, apri dal telefono la versione su GitHub e vai nella sezione Android.</p></div>`;
+ return `<h2 style="margin-bottom:12px">Versione Android</h2><div class="card"><h3>Installa l’app sul telefono</h3>`+(inst?`<p class="ok">L’app è già installata su questo dispositivo.</p>`:`<p class="m">${isA?"":"Apri questa pagina dal telefono Android per installarla. "}L’app si installa da Chrome, senza Play Store, ha la sua icona e funziona anche senza connessione.</p><div class="row"><button data-a="andInst">Installa l’app su Android</button></div>`)+(AND.msg?`<p class="m">${esc(AND.msg)}</p>`:"")+`</div>`+
+ `<div class="card"><h3>File APK</h3>`+(AND.apk?`<p class="m">Scarica il file e aprilo per installare l’app. Android può chiedere di consentire l’installazione da questa fonte.</p><div class="row"><a href="${esc(AND.apk)}" rel="noopener" style="background:var(--ac);color:#fff;border-radius:6px;padding:7px 12px;text-decoration:none;font:14px system-ui,sans-serif">Scarica APK per Android</a></div>`:`<p class="m">Il file APK non è ancora disponibile. Chi gestisce l’app lo prepara una volta e ne indica l’indirizzo in config.json (campo android_apk_url): compare qui un pulsante di download.</p>`)+`</div>`}
+const views={cat,con,cmp,sch,not,and:andr};
 const sName=s=>s.name||(()=>{try{return new URL(s.url).hostname.replace(/^www\./,"")}catch(e){return s.url}})();
 function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==V));$("#ql").innerHTML=S.sites.map(s=>`<a class="ch" style="text-decoration:none;color:var(--ac)" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(sName(s))}</a>`).join("");$("#v").innerHTML=views[V]()}
 document.addEventListener("click",e=>{
@@ -319,6 +334,7 @@ document.addEventListener("click",e=>{
  else if(a=="gidX"){G.id="";G.on=false;G.tk=null;lsSet("cm_gid","");lsSet("cm_g","{}")}
  else if(a=="gIn"||a=="gSyncNow"){gSync(true);return}
  else if(a=="gOut"){gOut()}
+ else if(a=="andInst"){andInst();return}
  else if(a=="exp"){$("#bk").value=JSON.stringify(S);return}
  else if(a=="imp"){try{const d=JSON.parse($("#bk").value);if(d.works&&d.contests){S=Object.assign({works:[],contests:[],templates:[],sites:[]},d)}}catch(x){return}}
  save();render()});
