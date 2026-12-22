@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Composer Manager</title>
+<meta name="claude:search" content="Gestionale per compositori: catalogo delle opere con organico strumento per strumento e template, elenco dei concorsi di composizione con link e scadenze, controllo di compatibilità tra opere e bandi, scadenziario e notifiche. Aspetto sobrio, chiaro e scuro. Simile a un database personale di catalogo e call for scores.">
+<style>
+:root{--bg:#faf8f4;--sf:#fff;--tx:#1d1b18;--mu:#6d675e;--bd:#e3ddd2;--ac:#7a2e2e;--ok:#2f6b3f;--wr:#a8641a;--er:#a33;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1816;--sf:#242220;--tx:#efeae1;--mu:#a39b8e;--bd:#3a3631;--ac:#d98a7a;--ok:#7fc58f;--wr:#e0a45a;--er:#e57b7b}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Georgia,"Times New Roman",serif}
+header{padding:18px 16px 0;max-width:900px;margin:auto}h1{margin:0;font-size:22px;letter-spacing:.02em}h1 small{font:12px system-ui,sans-serif;color:var(--mu);margin-left:8px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:900px;margin:12px auto 0;padding:0 16px;border-bottom:1px solid var(--bd)}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mu);padding:8px 10px;font:14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+main{max-width:900px;margin:auto;padding:16px}
+h2{font-size:18px;margin:0}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+button,select,input,textarea{font:14px system-ui,sans-serif;color:var(--tx)}
+button{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.g{background:none;color:var(--ac);border:1px solid var(--bd)}button.x{background:none;color:var(--er);border:1px solid var(--bd)}
+input,select,textarea{background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;width:100%}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.card h3{margin:0;font-size:16px}.m{color:var(--mu);font:13px system-ui,sans-serif}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+label.l{font:12px system-ui,sans-serif;color:var(--mu);display:block}
+fieldset{border:1px solid var(--bd);border-radius:8px;margin:6px 0;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px}
+legend{font:12px system-ui,sans-serif;color:var(--mu);padding:0 4px}
+.ch{display:flex;align-items:center;gap:5px;border:1px solid var(--bd);border-radius:16px;padding:2px 8px;font:13px system-ui,sans-serif}
+.ch input[type=checkbox]{width:auto}.ch input[type=number]{width:46px;padding:2px 4px}
+.b{display:inline-block;border-radius:10px;padding:1px 8px;font:12px system-ui,sans-serif;border:1px solid currentColor}
+.ok{color:var(--ok)}.wr{color:var(--wr)}.er{color:var(--er)}
+.panel{border:1px dashed var(--ac);border-radius:10px;padding:12px;margin-bottom:14px;background:var(--sf)}
+a{color:var(--ac)}ul{margin:4px 0;padding-left:18px}details summary{cursor:pointer;font:13px system-ui,sans-serif;color:var(--mu)}
+</style></head><body>
+<header><h1>Composer Manager<small>catalogo · concorsi · compatibilità</small></h1></header>
+<nav>
+<button data-t="cat">Catalogo opere</button><button data-t="con">Concorsi</button><button data-t="cmp">Compatibilità</button><button data-t="sch">Scadenziario</button><button data-t="not">Notifiche</button><button data-t="and">Android</button>
+</nav>
+<div id="ql" style="max-width:900px;margin:10px auto 0;padding:0 16px;display:flex;gap:6px;flex-wrap:wrap"></div>
+<main id="v"></main>
+<script>
+const INSTR={"Legni": ["Flauto", "Ottavino", "Flauto contralto", "Flauto basso", "Flauto contrabbasso", "Flauto dolce", "Oboe", "Oboe d’amore", "Corno inglese", "Heckelphone", "Clarinetto piccolo", "Clarinetto", "Clarinetto in La", "Clarinetto contralto", "Clarinetto basso", "Clarinetto contrabbasso", "Clarinetto di bassetto", "Corno di bassetto", "Fagotto", "Controfagotto", "Sassofono", "Sax sopranino", "Sax soprano", "Sax contralto", "Sax tenore", "Sax baritono", "Sax basso", "Sax contrabbasso"], "Ottoni": ["Tromba", "Tromba piccola", "Tromba bassa", "Cornetta", "Flicorno soprano", "Flicorno", "Flicorno contralto", "Flicorno tenore", "Flicorno baritono", "Flicorno basso", "Flicorno basso grave", "Corno", "Tuba wagneriana", "Trombone", "Trombone contralto", "Trombone basso", "Trombone contrabbasso", "Cimbasso", "Euphonium", "Baritono (ottone)", "Tuba", "Sousafono"], "Timpani": ["Timpani"], "Percussioni": ["Percussioni"], "Archi · sezioni": ["Violini I", "Violini II", "Viole", "Violoncelli", "Contrabbassi"], "Archi · solisti": ["Violino", "Viola", "Violoncello", "Contrabbasso", "Viola d’amore", "Viola da gamba"], "Tastiere": ["Pianoforte", "Organo", "Clavicembalo", "Celesta", "Fisarmonica", "Harmonium", "Sintetizzatore"], "Corde pizzicate": ["Arpa", "Chitarra", "Chitarra elettrica", "Basso elettrico", "Mandolino", "Liuto", "Banjo", "Ukulele"], "Voci": ["Voce", "Soprano", "Mezzosoprano", "Contralto", "Controtenore", "Tenore", "Baritono", "Basso", "Voce recitante", "Voci bianche", "Coro"], "Elettronica": ["Elettronica / nastro", "Live electronics", "Sampler"], "Altri strumenti": ["Armonica a bocca", "Ocarina", "Zampogna"]};
+const CATS=["Orchestra","Orchestra di fiati","Orchestra d’archi","Camera","Solista","Coro","Elettronica","Altro"],STATI=["Inedita","Eseguita","Pubblicata"],DIFF=["Facile","Medio","Avanzato","Virtuosistico"];
+let S={works:[],contests:[],templates:[],sites:[]},V="con",editing=null,showForm=false,pasting=null,scanMsg="";
+try{const r=localStorage.getItem("cm");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem("cm",JSON.stringify(S))}catch(e){}};
+const save=()=>{dedupC();saveLocal();pushSoon();gSoon()};
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>Math.floor(s/60)+"’"+String(s%60).padStart(2,"0")+"”";
+const opt=(a,v)=>a.map(x=>`<option ${x==v?"selected":""}>${x}</option>`).join("");
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const days=c=>c.deadline?Math.ceil((new Date(c.deadline)-today())/864e5):null;
+const isOpen=c=>{const d=days(c);return d===null||d>=0};
+const orgStr=(o,m)=>Object.entries(o||{}).map(([n,c])=>n+" "+c+(m&&m[n]?` (min. ${m[n]})`:"")).join(" · ")||"—";
+const tot=o=>Object.entries(o||{}).reduce((a,[n,c])=>a+c,0);
+const totMin=w=>Object.entries(w.org||{}).reduce((a,[n,c])=>a+Math.min(c,(w.min||{})[n]||c),0);
+const COMBO=[["Flauto","Ottavino"],["Flauto","Flauto contralto"],["Flauto","Flauto basso"],["Flauto","Flauto dolce"],["Oboe","Corno inglese"],["Oboe","Oboe d’amore"],["Clarinetto","Clarinetto piccolo"],["Clarinetto","Clarinetto basso"],["Clarinetto basso","Clarinetto contrabbasso"],["Fagotto","Controfagotto"],["Sax contralto","Sax soprano"],["Sax tenore","Sax soprano"],["Sax baritono","Sax basso"],["Tromba","Cornetta"],["Tromba","Flicorno"],["Tromba","Tromba piccola"],["Trombone","Trombone basso"],["Euphonium","Tuba"]];
+const OPZ=/ \(opz\.\)$/,splitN=n=>OPZ.test(n)?[n.replace(OPZ,"").split(" & ")[0]]:n.split(" & ");
+const enOf=n=>{const b=n.replace(OPZ,""),e=b.split(" & ").map(x=>EN[x]||x).join(" & ");return e===b?"":e+(OPZ.test(n)?" (opt.)":"")};
+const SEC=["Violini I","Violini II","Viole","Violoncelli","Contrabbassi"];
+function percInputs(n,v){return Array.from({length:n},(_,i)=>`<input class="pp" placeholder="Percussionista ${i+1}: strumenti (es. vibrafono, glockenspiel, tam-tam)" value="${esc(v[i]||"")}" style="margin-top:4px">`).join("")}
+const percBox=(n,v,on)=>`<div class="pb" style="width:100%;${on?"":"display:none"}">${percInputs(n,v)}</div>`;
+function syncPerc(el){const ch=el.querySelector('input[data-n="Percussioni"]'),pb=el.querySelector(".pb");if(!ch||!pb)return;const v=[...pb.querySelectorAll("input.pp")].map(i=>i.value);pb.innerHTML=percInputs(Math.min(+ch.parentNode.querySelector("input[type=number]").value||1,16),v);pb.style.display=ch.checked?"":"none"}
+function chip(n,org,nc,combo,mins){const op=org[n+" (opz.)"]!=null,on=org[n]!=null||op,v=org[n]||org[n+" (opz.)"]||1;
+ return `<label class="ch" data-s="${esc((n+" "+enOf(n)).toLowerCase())}"><input type="checkbox" data-n="${esc(n)}" ${on?"checked":""}><span>${esc(lab(n))}</span><input type="number" min="1" value="${v}" ${nc?"hidden":""}>${SEC.includes(n)&&!nc?`<input type="number" class="mn" min="1" placeholder="min." title="Numero minimo di esecutori" value="${(mins&&mins[n])||""}" style="width:56px">`:""}${combo&&!nc?`<span class="m"><input type="checkbox" class="op" ${op?"checked":""}> opz.</span>`:""}</label>`}
+function picker(id,org,nc,perc,mins){const pr=perc||[];
+ return `<div id="${id}"><input class="isr" placeholder="Cerca strumento / Search instrument…" style="margin-bottom:6px">`+Object.entries(INSTR).map(([g,l])=>{
+  if(nc&&g=="Archi · sezioni")return "";
+  const cb=nc?[]:COMBO.filter(c=>l.includes(c[0])).map(c=>c.join(" & "));
+  return `<fieldset><legend>${g}</legend>${l.map(n=>chip(n,org,nc,false,mins)+(n=="Percussioni"&&!nc?percBox(org[n]||1,pr,org[n]!=null):"")).join("")}</fieldset>`+(cb.length?`<fieldset><legend>${g} · con doubling (opz. = doubling facoltativo)</legend>${cb.map(n=>chip(n,org,nc,true)).join("")}</fieldset>`:"")}).join("")+`</div>`}
+function readOrg(el){const o={};el.querySelectorAll("input[data-n]").forEach(c=>{if(!c.checked)return;const l=c.parentNode,op=l.querySelector("input.op");o[c.dataset.n+(op&&op.checked?" (opz.)":"")]=+l.querySelector("input[type=number]").value||1});return o}
+const readMin=el=>{const m={};el.querySelectorAll("input.mn").forEach(i=>{const c=i.parentNode.querySelector("input[data-n]"),v=+i.value,n=+i.parentNode.querySelector("input[type=number]").value||1;if(c.checked&&v>0)m[c.dataset.n]=Math.min(v,n)});return m};
+const readPerc=el=>el.querySelector('input[data-n="Percussioni"]')?.checked?[...el.querySelectorAll("input.pp")].map(i=>i.value.trim()):[];
+function setOrg(el,org,mins){el.querySelectorAll("input[data-n]").forEach(c=>{const n=c.dataset.n,l=c.parentNode,k=org[n]!=null?n:(org[n+" (opz.)"]!=null?n+" (opz.)":null);c.checked=k!==null;l.querySelector("input[type=number]").value=k!==null?org[k]:1;const op=l.querySelector("input.op");if(op)op.checked=k===n+" (opz.)"});el.querySelectorAll("input.mn").forEach(m=>{const nm=m.parentNode.querySelector("input[data-n]").dataset.n;m.value=(mins&&mins[nm])||""});syncPerc(el)}
+document.addEventListener("input",e=>{const t=e.target,b=t.closest&&t.closest("#og");if(b&&(t.dataset.n=="Percussioni"||(t.type=="number"&&t.parentNode.querySelector('input[data-n="Percussioni"]'))))syncPerc(b)});
+const MIG={"Flauto e Ottavino":"Flauto & Ottavino","Oboe e Corno inglese":"Oboe & Corno inglese","Clarinetto e Clarinetto basso":"Clarinetto & Clarinetto basso","Fagotto e Controfagotto":"Fagotto & Controfagotto"};
+function migra(){S.works.forEach(w=>{for(const k in MIG)if(w.org&&w.org[k]!=null){w.org[MIG[k]]=w.org[k];delete w.org[k]}});
+S.contests.forEach(c=>{for(const k in MIG)if(c.allowed&&c.allowed[k]!=null){delete c.allowed[k];MIG[k].split(" & ").forEach(x=>c.allowed[x]=1)}})}
+migra();
+const inp=(id,lab,v,t="text",x="")=>`<div><label class="l">${lab}</label><input id="${id}" type="${t}" value="${esc(v)}" ${x}></div>`;
+
+/* ---------- COMPATIBILITÀ ---------- */
+function check(w,c){const p=fProb(c);
+ if(c.min&&w.dur<c.min*60)p.push(`durata ${fmt(w.dur)} inferiore al minimo (${c.min}’)`);
+ if(c.max&&w.dur>c.max*60)p.push(`durata ${fmt(w.dur)} superiore al massimo (${c.max}’)`);
+ const al=exd(c.allowed);
+ if(al.length){const bad=exd(w.org).filter(n=>!al.includes(n)&&!(n=="Timpani"&&al.includes("Percussioni")));if(bad.length)p.push("strumenti non ammessi: "+bad.join(", "))}
+ if(c.maxP&&totMin(w)>c.maxP)p.push(`${totMin(w)} esecutori anche con il numero minimo (massimo ${c.maxP})`);
+ if(c.stato=="Inedita"&&w.stato!="Inedita")p.push("richiesta opera inedita");
+ if(c.minYear&&w.anno&&w.anno<c.minYear)p.push(`composta prima del ${c.minYear}`);
+ return p}
+const okWorks=c=>S.works.filter(w=>!check(w,c).length);
+
+/* ---------- VISTE ---------- */
+function wForm(){const w=S.works.find(x=>x.id==editing)||{org:{}};
+ return `<div class="panel"><div class="f">${inp("t","Titolo *",w.titolo||"")}${inp("sb","Sottotitolo",w.sub||"")}${inp("an","Anno",w.anno||"","number")}
+ <div><label class="l">Durata (min · sec)</label><div style="display:flex;gap:4px"><input id="dm" type="number" min="0" value="${w.dur?Math.floor(w.dur/60):""}"><input id="ds" type="number" min="0" max="59" value="${w.dur?w.dur%60:""}"></div></div>
+ <div><label class="l">Categoria</label><select id="ct">${opt(CATS,w.cat)}</select></div><div><label class="l">Stato</label><select id="st">${opt(STATI,w.stato)}</select></div>
+ <div><label class="l">Difficoltà</label><select id="df">${opt(DIFF,w.diff)}</select></div>${inp("pr","Prima esecuzione (data, luogo)",w.prima||"")}${inp("ed","Editore / diritti",w.ed||"")}${inp("lk","Link (audio, video, PDF)",w.link||"","url")}</div>
+ <label class="l">Organico — spunta gli strumenti e indica il numero di esecutori</label>
+ <div class="row" style="margin:4px 0"><select id="tp" style="max-width:240px"><option value="">Applica un template…</option>${S.templates.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
+ <input id="tn" placeholder="Nome nuovo template" style="max-width:200px"><button class="g" data-a="saveT">Salva organico come template</button></div>
+ ${picker("og",w.org||{},false,w.perc,w.min)}
+ <div class="row"><button data-a="saveW">Salva opera</button><button class="g" data-a="cancel">Annulla</button></div></div>`}
+function cat(){let h=`<div class="bar"><h2>Catalogo opere (${S.works.length})</h2><button data-a="newW">+ Nuova opera</button></div>`;
+ h+=fileHTML()+gHTML();if(showForm)h+=wForm();
+ if(!S.works.length&&!showForm)h+=`<p class="m">Nessuna opera. Aggiungine una oppure <a href="#" data-a="demo">inserisci l’esempio KOPA</a>.</p>`;
+ return h+sbox()+`<div id="lst">`+catList()+`</div>`}
+function catList(){return S.works.filter(wm).map(w=>`<div class="card"><h3>${esc(w.titolo)}${w.sub?` <span class="m">· ${esc(w.sub)}</span>`:""}</h3>
+ <div class="m">${[w.cat,w.anno,w.dur?fmt(w.dur):"",w.stato,w.diff].filter(Boolean).join(" · ")}</div>
+ <div style="margin-top:6px">${esc(orgStr(w.org,w.min))} <span class="m">(${tot(w.org)} esecutori)</span></div>${(w.perc||[]).some(Boolean)?`<div class="m">Percussioni: ${w.perc.map((x,i)=>x?`${i+1}) ${esc(x)}`:"").filter(Boolean).join(" · ")}</div>`:""}
+ ${w.prima||w.ed?`<div class="m">${[w.prima&&"Prima: "+esc(w.prima),w.ed&&"Editore: "+esc(w.ed)].filter(Boolean).join(" · ")}</div>`:""}
+ <div class="row">${w.link?`<a href="${esc(w.link)}" target="_blank" rel="noopener">Link</a>`:""}<button class="g" data-a="editW" data-id="${w.id}">Modifica</button><button class="x" data-a="delW" data-id="${w.id}">Elimina</button></div></div>`).join("")}
+function cForm(){const c=S.contests.find(x=>x.id==editing)||{allowed:{}};
+ return `<div class="panel"><div class="f">${inp("cn","Nome concorso *",c.name||"")}${inp("cu","Link per consultare la pagina del bando",c.url||"","url")}${inp("cd","Scadenza",c.deadline||"","date")}
+ ${inp("c1","Durata minima (min)",c.min||"","number")}${inp("c2","Durata massima (min)",c.max||"","number")}${inp("cp","Max esecutori",c.maxP||"","number")}${inp("cy","Opere composte dall’anno",c.minYear||"","number")}${inp("ce1","Età minima",c.etaMin||"","number")}${inp("ce2","Età massima",c.etaMax||"","number")}${inp("cz","Nazionalità ammesse (vuoto = tutte)",c.naz||"")}${inp("cf","Quota di iscrizione (0 = gratis, vuoto = non nota)",c.fee??"","number")}${inp("cv","Valuta",c.valuta||"€")}
+ <div><label class="l">Opere richieste</label><select id="cs"><option value="">Qualsiasi</option><option ${c.stato=="Inedita"?"selected":""} value="Inedita">Solo inedite</option></select></div></div>
+ <details ${Object.keys(c.allowed).length?"open":""}><summary>Strumenti ammessi (nessuna spunta = organico libero)</summary>${picker("ca",c.allowed,true)}</details>
+ <div style="margin-top:8px"><label class="l">Note</label><textarea id="cx" rows="2">${esc(c.note||"")}</textarea></div>
+ <div class="row"><button data-a="saveC">Salva concorso</button><button class="g" data-a="cancel">Annulla</button></div></div>`}
+function scanHTML(){const hits=S.contests.filter(c=>isOpen(c)&&!c.hidden).map(c=>({c,k:okWorks(c)})).filter(x=>x.k.length);
+ const old=S.sites.filter(s=>!s.scanned||(today()-new Date(s.scanned))/864e5>7);
+ return `<div class="panel"><b>Ricerca automatica all’apertura</b> <span class="m">${new Date().toLocaleDateString("it-IT")}</span>`+
+ (hits.length?`<p>Puoi partecipare a ${hits.length} concors${hits.length>1?"i aperti":"o aperto"}:</p><ul>${hits.map(x=>`<li><b>${esc(x.c.name)}</b>${x.c.deadline?` <span class="m">(scade tra ${days(x.c)} giorni)</span>`:""} — ${x.k.map(w=>esc(w.titolo)).join(", ")}</li>`).join("")}</ul>`:`<p class="m">${S.contests.length?"Nessun concorso aperto compatibile con il catalogo.":"Aggiungi un sito o un concorso per iniziare."}</p>`)+
+ (old.length?`<p class="wr">Siti da riesaminare (mai analizzati o oltre 7 giorni): ${old.length}</p>`:"")+(scanMsg?`<p class="ok">${esc(scanMsg)}</p>`:"")+`</div>`}
+function sitesHTML(){return `<div class="card"><h3>Siti dei concorsi</h3><div class="row"><input id="sn" placeholder="Nome (facoltativo)" style="max-width:170px"><input id="su" placeholder="https://… pagina che pubblica i bandi" style="flex:1;min-width:180px"><button data-a="addS">Aggiungi sito</button></div>`+
+ S.sites.map(s=>`<div style="margin-top:10px"><div class="row" style="align-items:center"><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(sName(s))}</b></a><span class="m">analizzato: ${s.scanned?new Date(s.scanned).toLocaleDateString("it-IT"):"mai"}</span><button class="g" data-a="pasteS" data-id="${s.id}">Analizza pagina</button><button class="x" data-a="delS" data-id="${s.id}">×</button></div>`+
+ (pasting==s.id?`<textarea id="pt" rows="6" placeholder="Apri il sito, copia il testo della pagina dei bandi e incollalo qui"></textarea><div class="row"><button data-a="runS" data-id="${s.id}">Estrai concorsi con Claude</button><span id="ps" class="m"></span></div>`:"")+`</div>`).join("")+`</div>`}
+async function runScan(id){const s=S.sites.find(x=>x.id==id),t=$("#pt").value.trim(),st=$("#ps");if(!t)return;
+ let sm=null;try{sm=await claude.use("sample")}catch(e){}
+ if(!sm){st.textContent="Estrazione non disponibile in questo contesto.";return}
+ st.textContent="Claude sta leggendo la pagina…";const ALL=Object.values(INSTR).flat();
+ try{const r=await sm.json(`Dal testo di una pagina di bandi di concorsi di composizione estrai i concorsi. Rispondi SOLO con un array JSON di oggetti {name,url,deadline (AAAA-MM-GG o ""),min (minuti minimi, 0 se assente),max (minuti massimi, 0),maxP (numero massimo di esecutori, 0),minYear (0),etaMin (0),etaMax (0 = nessun limite d’età massimo),naz (paesi ammessi in italiano separati da virgola; stringa vuota se aperto a tutte le nazionalità),fee (quota di iscrizione numerica, 0 se gratuito, null se non indicata),valuta (es. EUR),stato ("Inedita" se sono ammesse solo opere inedite, altrimenti ""),allowed (array scelto SOLO tra: ${ALL.join(", ")}; vuoto se l’organico è libero),note (una riga)}. Data odierna: ${new Date().toISOString().slice(0,10)}.\n\nTESTO:\n`+t.slice(0,60000),{cache:false});
+  let n=0;(Array.isArray(r)?r:[]).forEach(c=>{if(!c||!c.name)return;
+   if(addFound({created:new Date().toISOString().slice(0,10),name:String(c.name),url:/^https:\/\//.test(c.url||"")?c.url:s.url,deadline:/^\d{4}-\d\d-\d\d$/.test(c.deadline)?c.deadline:"",min:+c.min||0,max:+c.max||0,maxP:+c.maxP||0,minYear:+c.minYear||0,etaMin:+c.etaMin||0,etaMax:+c.etaMax||0,naz:Array.isArray(c.naz)?c.naz.join(", "):String(c.naz||""),fee:typeof c.fee=="number"?c.fee:null,valuta:String(c.valuta||"€"),stato:c.stato=="Inedita"?"Inedita":"",note:String(c.note||""),allowed:Object.fromEntries((c.allowed||[]).filter(k=>ALL.includes(k)).map(k=>[k,1]))})!="skip")n++});
+  s.scanned=new Date().toISOString().slice(0,10);pasting=null;scanMsg=n?`Aggiunti ${n} nuovi concorsi dal sito.`:"Nessun nuovo concorso trovato nel testo incollato.";save();render()
+ }catch(e){st.textContent=e&&e.code=="not_granted"?"Permesso negato.":"Errore durante l’estrazione."}}
+function con(){let h=scanHTML()+filtriHTML()+sitesHTML()+`<div class="bar" style="margin-top:14px"><h2>Concorsi (${S.contests.length})</h2><button data-a="newC">+ Nuovo concorso</button></div>${cleanHTML()}`;
+ if(showForm)h+=cForm();
+ return h+sbox()+`<div id="lst">`+conList()+`</div>`}
+function conList(){return S.contests.filter(cm).filter(c=>SH||!c.hidden).filter(c=>!(F().nascondi&&fProb(c).length)).map(c=>{const d=days(c);return `<div class="card"><h3>${esc(c.name)} ${isOpen(c)?`<span class="b ok">aperto</span>`:`<span class="b er">scaduto</span>`}${c.hidden?`<span class="b wr">nascosto</span>`:""}</h3>
+ ${fProb(c).length?`<div class="er m">Non idoneo ai tuoi filtri: ${fProb(c).join("; ")}</div>`:""}<div class="m">${c.deadline?"Scadenza "+new Date(c.deadline).toLocaleDateString("it-IT")+(d>=0?` (tra ${d} giorni)`:""):"Scadenza non indicata"}${c.min||c.max?` · durata ${c.min||0}–${c.max||"∞"}’`:""}${c.maxP?` · max ${c.maxP} esecutori`:""}${c.stato?" · solo inedite":""}${c.minYear?` · dal ${c.minYear}`:""}${c.fee>0?` · quota ${c.fee} ${esc(c.valuta||"€")}`:c.fee===0?" · gratuito":""}${c.etaMax||c.etaMin?` · età ${c.etaMin||0}–${c.etaMax||"∞"}`:""}${c.naz?` · solo ${esc(c.naz)}`:""}</div>
+ ${Object.keys(c.allowed||{}).length?`<div class="m">Ammessi: ${Object.keys(c.allowed).join(", ")}</div>`:""}${c.note?`<div>${esc(c.note)}</div>`:""}
+ <div class="m">Ultima verifica del bando: ${c.checked?new Date(c.checked).toLocaleDateString("it-IT"):"mai"}</div>
+ <div class="row">${safeUrl(c.url)?`<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener" style="${BTN}">Consulta la pagina ↗</a>`:`<span class="wr m">Nessun link: aggiungilo con Modifica</span>`}<button class="g" data-a="hideC" data-id="${c.id}">${c.hidden?"Ripristina":"Nascondi"}</button><button class="g" data-a="chk" data-id="${c.id}">Segna come verificato</button><button class="g" data-a="editC" data-id="${c.id}">Modifica</button><button class="x" data-a="delC" data-id="${c.id}">Elimina</button></div></div>`}).join("")}
+function cmp(){const o=S.contests.filter(c=>isOpen(c)&&!c.hidden);
+ if(!o.length)return `<h2>Compatibilità</h2><p class="m">Nessun concorso aperto. Aggiungine uno nella sezione Concorsi.</p>`;
+ return `<h2 style="margin-bottom:12px">Compatibilità opere · concorsi aperti</h2>`+o.map(c=>{const ok=okWorks(c),no=S.works.filter(w=>!ok.includes(w));
+ return `<div class="card"><h3>${esc(c.name)}${safeUrl(c.url)?` <a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener" style="font:13px system-ui,sans-serif">Consulta ↗</a>`:""} <span class="b ${ok.length?"ok":"er"}">${ok.length} ammissibili</span></h3>
+ ${ok.length?`<ul>${ok.map(w=>`<li class="ok">✓ ${esc(w.titolo)} <span class="m">${fmt(w.dur)} · ${tot(w.org)} esecutori</span></li>`).join("")}</ul>`:`<p class="m">Nessuna opera del catalogo soddisfa i requisiti.</p>`}
+ ${no.length?`<details><summary>Non ammissibili (${no.length})</summary><ul>${no.map(w=>`<li><b>${esc(w.titolo)}</b>: <span class="er">${check(w,c).join("; ")}</span></li>`).join("")}</ul></details>`:""}</div>`}).join("")}
+function sch(){const l=[...S.contests].filter(c=>c.deadline&&!c.hidden).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+ return `<h2 style="margin-bottom:12px">Scadenziario</h2>`+(l.length?l.map(c=>{const d=days(c),k=d<0?"er":d<=7?"er":d<=30?"wr":"ok";
+ return `<div class="card" style="${d<0?"opacity:.55":""}"><div class="bar" style="margin:0"><div><b>${esc(c.name)}</b>${safeUrl(c.url)?` <a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">Consulta ↗</a>`:""}<div class="m">${new Date(c.deadline).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div></div><span class="b ${k}">${d<0?"scaduto":d==0?"oggi":d+" giorni"}</span></div></div>`}).join(""):`<p class="m">Nessuna scadenza inserita.</p>`)}
+function not(){const n=[],now=today();
+ S.contests.filter(c=>isOpen(c)&&!c.hidden).forEach(c=>{const d=days(c),k=okWorks(c).length;
+  if(d!==null&&d<=30)n.push([d<=7?"er":"wr",`Scadenza ${d<=0?"oggi":"tra "+d+" giorni"}: ${c.name} — ${k} opere ammissibili`]);
+  if(c.created&&(now-new Date(c.created))/864e5<=7)n.push(["ok",`Nuovo concorso: ${c.name} — ${k} opere ammissibili`]);
+  if(k&&(d===null||d>30))n.push(["ok",`Opportunità: ${c.name} accetta ${k} tue opere`]);
+  if(!c.checked||(now-new Date(c.checked))/864e5>30)n.push(["wr",`Verifica se il bando è stato aggiornato: ${c.name}`])});
+ return `<h2 style="margin-bottom:12px">Notifiche intelligenti</h2>`+(n.length?n.map(x=>`<div class="card ${x[0]}">${esc(x[1])}</div>`).join(""):`<p class="m">Nessuna notifica al momento.</p>`)+
+ `<p class="m">Nota: l’app gira nel browser e non può leggere da sola i siti dei concorsi. Visita periodicamente i link e aggiorna i requisiti: il confronto e gli avvisi sono poi automatici.</p>
+ <div class="card"><b>Backup dati</b><textarea id="bk" rows="3" placeholder="Il JSON compare qui; per ripristinare, incollalo e premi Importa"></textarea><div class="row"><button class="g" data-a="exp">Esporta</button><button class="g" data-a="imp">Importa</button></div></div>`}
+
+/* ---------- AZIONI ---------- */
+let Q="";
+const EN={"Flauto": "Flute", "Ottavino": "Piccolo", "Flauto contralto": "Alto flute", "Flauto basso": "Bass flute", "Flauto dolce": "Recorder", "Oboe": "Oboe", "Oboe d’amore": "Oboe d’amore", "Corno inglese": "English horn", "Clarinetto piccolo": "E-flat clarinet", "Clarinetto": "Clarinet", "Clarinetto contralto": "Alto clarinet", "Clarinetto basso": "Bass clarinet", "Clarinetto contrabbasso": "Contrabass clarinet", "Fagotto": "Bassoon", "Controfagotto": "Contrabassoon", "Sassofono": "Saxophone", "Sax soprano": "Soprano saxophone", "Sax contralto": "Alto saxophone", "Sax tenore": "Tenor saxophone", "Sax baritono": "Baritone saxophone", "Sax basso": "Bass saxophone", "Tromba": "Trumpet", "Tromba piccola": "Piccolo trumpet", "Cornetta": "Cornet", "Flicorno": "Flugelhorn", "Corno": "Horn (French horn)", "Trombone": "Trombone", "Trombone basso": "Bass trombone", "Euphonium": "Euphonium", "Baritono (ottone)": "Baritone horn", "Tuba": "Tuba", "Percussioni": "Percussion", "Timpani": "Timpani", "Flauto e Ottavino": "Flute doubling piccolo", "Oboe e Corno inglese": "Oboe doubling English horn", "Clarinetto e Clarinetto basso": "Clarinet doubling bass clarinet", "Fagotto e Controfagotto": "Bassoon doubling contrabassoon", "Violino": "Violin", "Viola": "Viola", "Violoncello": "Cello", "Contrabbasso": "Double bass", "Pianoforte": "Piano", "Organo": "Organ", "Clavicembalo": "Harpsichord", "Celesta": "Celesta", "Fisarmonica": "Accordion", "Arpa": "Harp", "Chitarra": "Guitar", "Mandolino": "Mandolin", "Voce": "Voice", "Soprano": "Soprano", "Mezzosoprano": "Mezzo-soprano", "Contralto": "Contralto", "Tenore": "Tenor", "Baritono": "Baritone", "Basso": "Bass (voice)", "Voce recitante": "Speaker / narrator", "Coro": "Choir", "Elettronica / nastro": "Electronics / tape"};
+Object.assign(EN,{"Viole": "Violas", "Violoncelli": "Cellos", "Contrabbassi": "Double basses", "Flauto contrabbasso": "Contrabass flute", "Heckelphone": "Heckelphone", "Clarinetto in La": "A clarinet", "Clarinetto di bassetto": "Basset clarinet", "Corno di bassetto": "Basset horn", "Sax sopranino": "Sopranino saxophone", "Sax contrabbasso": "Contrabass saxophone", "Tromba bassa": "Bass trumpet", "Flicorno soprano": "Soprano flugelhorn (E♭ cornet)", "Flicorno contralto": "Alto horn", "Flicorno tenore": "Tenor horn", "Flicorno baritono": "Baritone horn (flugelhorn)", "Flicorno basso": "Bass flugelhorn (euphonium)", "Flicorno basso grave": "Bass tuba (band)", "Tuba wagneriana": "Wagner tuba", "Trombone contralto": "Alto trombone", "Trombone contrabbasso": "Contrabass trombone", "Cimbasso": "Cimbasso", "Sousafono": "Sousaphone", "Violini I": "First violins", "Violini II": "Second violins", "Viola d’amore": "Viola d’amore", "Viola da gamba": "Viola da gamba", "Harmonium": "Harmonium", "Sintetizzatore": "Synthesizer", "Chitarra elettrica": "Electric guitar", "Basso elettrico": "Electric bass", "Liuto": "Lute", "Banjo": "Banjo", "Ukulele": "Ukulele", "Controtenore": "Countertenor", "Voci bianche": "Children’s voices", "Live electronics": "Live electronics", "Sampler": "Sampler", "Armonica a bocca": "Harmonica", "Ocarina": "Ocarina", "Zampogna": "Zampogna (Italian bagpipe)"});
+const lab=n=>enOf(n)?n+" / "+enOf(n):n;
+const hit=t=>Q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.toLowerCase().includes(w));
+const inm=o=>Object.keys(o||{}).map(n=>n+" "+enOf(n)).join(" ");
+const wm=w=>hit([w.titolo,w.sub,w.cat,w.stato,w.diff,w.anno,w.prima,w.ed,w.link,inm(w.org)].join(" "));
+const cm=c=>hit([c.name,c.note,c.url,c.deadline,c.fonte,c.stato?"inedite unpublished":"",inm(c.allowed)].join(" "));
+const sbox=()=>`<input id="q" placeholder="Cerca per parole chiave… (es. clarinet 2027, banda, inedita)" value="${esc(Q)}" style="margin-bottom:10px">`;
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.id=="q"){Q=t.value;const l=$("#lst");if(l)l.innerHTML=V=="cat"?catList():conList()}
+ else if(t.classList.contains("isr")){const k=t.value.toLowerCase().trim(),b=t.parentNode;
+  b.querySelectorAll("label.ch").forEach(l=>l.style.display=(!k||l.dataset.s.includes(k)||l.querySelector("input").checked)?"":"none");
+  b.querySelectorAll("fieldset").forEach(f=>f.style.display=[...f.querySelectorAll("label.ch")].some(l=>l.style.display!="none")?"":"none")}});
+const DOPPI={"Flauto e Ottavino":["Flauto","Ottavino"],"Oboe e Corno inglese":["Oboe","Corno inglese"],"Clarinetto e Clarinetto basso":["Clarinetto","Clarinetto basso"],"Fagotto e Controfagotto":["Fagotto","Controfagotto"]};
+const SECMAP={"Violini I":"Violino","Violini II":"Violino","Viole":"Viola","Violoncelli":"Violoncello","Contrabbassi":"Contrabbasso"};
+const exd=o=>[...new Set(Object.keys(o||{}).flatMap(splitN).map(n=>SECMAP[n]||n))];
+const F=()=>S.filtri||{};
+function fProb(c){const f=F(),p=[];
+ if(f.eta){if(c.etaMax&&f.eta>c.etaMax)p.push(`età massima ${c.etaMax} (hai ${f.eta} anni)`);if(c.etaMin&&f.eta<c.etaMin)p.push(`età minima ${c.etaMin}`)}
+ const nz=(c.naz||"").split(/[,;]/).map(x=>x.trim().toLowerCase()).filter(Boolean),mn=(f.naz||"").toLowerCase();
+ if(mn&&nz.length&&!nz.some(x=>x.includes(mn)||mn.includes(x)))p.push(`riservato a: ${c.naz}`);
+ if(c.fee>0&&(f.gratis||(f.feeMax&&c.fee>f.feeMax)))p.push(`quota di iscrizione ${c.fee} ${c.valuta||"€"}`);
+ return p}
+function filtriHTML(){const f=F();return `<div class="card"><h3>Filtri di ricerca</h3><div class="f">${inp("fe","La tua età",f.eta||"","number")}${inp("fn","La tua nazionalità (es. Italia)",f.naz||"")}${inp("fm","Quota massima accettata",f.feeMax||"","number")}</div><div class="row"><label class="ch"><input type="checkbox" id="fg" ${f.gratis?"checked":""}> Solo gratuiti</label><label class="ch"><input type="checkbox" id="fh" ${f.nascondi?"checked":""}> Nascondi i non idonei</label></div><p class="m">I filtri valgono anche per Compatibilità, Notifiche e per la ricerca all’apertura. Campi vuoti = nessun filtro.</p></div>`}
+document.addEventListener("change",e=>{if(!["fe","fn","fm","fg","fh"].includes(e.target.id))return;S.filtri={eta:+$("#fe").value||0,naz:$("#fn").value.trim(),feeMax:+$("#fm").value||0,gratis:$("#fg").checked,nascondi:$("#fh").checked};save();render()});
+let fMsg="",fTxt="";
+const dati=()=>JSON.stringify({app:"composer-manager",versione:1,esportato:new Date().toISOString(),works:S.works,templates:S.templates,contests:S.contests,sites:S.sites,filtri:S.filtri||null},null,1);
+async function esporta(){const nome=`catalogo-opere-${new Date().toISOString().slice(0,10)}.json`,txt=dati();let d=null;
+ try{if(typeof claude!="undefined")d=await claude.use("downloads")}catch(e){}
+ if(d){try{await d.save({filename:nome,data:new Blob([txt],{type:"application/json"})});fMsg="Esportazione completata: "+nome;fTxt="";render();return}catch(e){if(e&&e.code=="declined")return}}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=nome;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ fTxt=txt;fMsg="Se il download non parte, copia il testo qui sotto e incollalo sull’altro dispositivo.";render()}
+function unisci(d){let n=0;
+ (d.works||[]).forEach(w=>{if(!w||!w.titolo)return;if(S.works.some(x=>x.id==w.id||(x.titolo==w.titolo&&x.anno==w.anno)))return;S.works.push({...w,id:w.id||uid()});n++});
+ (d.templates||[]).forEach(t=>{if(t&&t.name&&!S.templates.some(x=>x.name==t.name))S.templates.push({...t,id:t.id||uid()})});
+ (d.contests||[]).forEach(c=>{if(c&&c.name&&!S.contests.some(x=>nrm(x.name)==nrm(c.name)))S.contests.push({...c,id:c.id||cid(c.name)})});
+ (d.sites||[]).forEach(x=>{if(x&&x.url&&!S.sites.some(y=>y.url==x.url))S.sites.push({...x,id:x.id||uid()})});
+ if(d.filtri&&!S.filtri)S.filtri=d.filtri;return n}
+function importa(txt){try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.works))throw 0;const sost=($("#im")||{}).value=="s";
+  if(sost){S={works:d.works,contests:d.contests||[],templates:d.templates||[],sites:d.sites||[],filtri:d.filtri||undefined};fMsg=`Dati sostituiti: ${S.works.length} opere importate.`}
+  else{const n=unisci(d);fMsg=`Importazione completata: ${n} nuove opere aggiunte.`}
+  migra();save();fTxt=""}catch(e){fMsg="File o testo non valido: scegli un file esportato da Composer Manager."}render()}
+function fileHTML(){return `<div class="card"><b>Dati e sincronizzazione</b><p class="${SY.st=="sync"?"ok":"wr"}">${SY.st=="sync"?"Sincronizzazione automatica attiva: i dati sono legati al tuo account e si aggiornano su ogni dispositivo.":SY.st=="err"?"Sincronizzazione interrotta: i dati restano su questo dispositivo.":"Solo su questo dispositivo: la sincronizzazione con l’account non è disponibile qui."}</p><p class="m">Esporta un file e importalo sull’altro dispositivo: telefono e computer restano allineati senza reinstallare nulla. Il file contiene opere, template, concorsi e siti.</p><div class="row"><button data-a="expF">Esporta file</button><button class="g" data-a="impF">Importa file</button><select id="im" style="width:auto"><option value="u">Unisci ai dati attuali</option><option value="s">Sostituisci tutto</option></select></div><input type="file" id="fi" accept=".json,application/json" hidden>${fMsg?`<p class="ok">${esc(fMsg)}</p>`:""}<details ${fTxt?"open":""}><summary>Oppure copia e incolla come testo</summary><textarea id="ft" rows="3" placeholder="Il testo esportato compare qui; per importare incollalo e premi Importa da testo">${esc(fTxt)}</textarea><div class="row"><button class="g" data-a="impT">Importa da testo</button></div></details></div>`}
+document.addEventListener("change",e=>{if(e.target.id=="fi"){const f=e.target.files[0];if(f)f.text().then(importa).catch(()=>{fMsg="Impossibile leggere il file.";render()});e.target.value=""}});
+const KINDS=["works","contests","templates","sites","meta"];
+let DB=null,UID=null,SY={st:"local",init:{},last:{},t:null};
+try{SY.last=JSON.parse(localStorage.getItem("cm_last")||"{}")}catch(e){}
+const lastSave=()=>{try{localStorage.setItem("cm_last",JSON.stringify(SY.last))}catch(e){}};
+const arr=k=>k=="meta"?(S.filtri?[{id:"filtri",...S.filtri}]:[]):(S[k]||[]);
+const put=(k,a)=>{if(k=="meta"){const f=a.find(x=>x.id=="filtri");if(f){const{id,...r}=f;S.filtri=r}else delete S.filtri}else S[k]=a};
+const jmap=k=>{const m={};arr(k).forEach(x=>{if(x&&x.id)m[x.id]=JSON.stringify(x)});return m};
+const col=k=>DB.collection(`data/users/${UID}/lists/${k}`);
+function pushSoon(){if(!DB)return;clearTimeout(SY.t);SY.t=setTimeout(push,700)}
+async function push(){if(!DB||KINDS.some(k=>!SY.init[k]))return;
+ try{for(const k of KINDS){const cur=jmap(k),L=SY.last[k]=SY.last[k]||{};
+   for(const id in cur)if(L[id]!==cur[id]){await col(k).doc(id).set({j:cur[id]});L[id]=cur[id]}
+   for(const id of Object.keys(L))if(!(id in cur)){await col(k).doc(id).delete();delete L[id]}}
+  lastSave()}catch(e){SY.st="err";render()}}
+function onRemote(k,snap){if(snap.metadata.fromCache)return;
+ const L=SY.last[k]=SY.last[k]||{},cur=jmap(k);let a=arr(k).slice(),ch=false;
+ const idx=id=>a.findIndex(x=>x.id==id),rm=id=>{const i=idx(id);if(i>=0){a.splice(i,1);ch=true}},set=(id,o)=>{const i=idx(id);if(i<0)a.push(o);else a[i]=o;ch=true};
+ if(!SY.init[k]){const R={};snap.docs.forEach(d=>{try{R[d.id]=JSON.parse(d.data().j)}catch(e){}});
+  for(const id in R){const rj=JSON.stringify(R[id]),lj=cur[id];
+   if(lj===undefined){if(!(id in L)){set(id,R[id]);L[id]=rj}}
+   else if(lj===rj)L[id]=rj;
+   else if(L[id]!==rj){set(id,R[id]);L[id]=rj}}
+  for(const id in cur)if(!(id in R)&&(id in L)){rm(id);delete L[id]}
+  SY.init[k]=true}
+ else snap.docChanges().forEach(c=>{const id=c.doc.id;if(c.type=="removed"){rm(id);delete L[id];return}
+  let o;try{o=JSON.parse(c.doc.data().j)}catch(e){return}const rj=JSON.stringify(o);
+  if(cur[id]!==undefined&&cur[id]!==L[id]&&cur[id]!==rj)return;set(id,o);L[id]=rj});
+ if(ch){put(k,a);saveLocal();if(!showForm)render()}
+ lastSave();if(KINDS.every(x=>SY.init[x]))pushSoon()}
+async function startSync(){let u=null,d=null;
+ try{if(typeof claude=="undefined")return;u=await claude.use("user");d=await claude.use("db")}catch(e){return}
+ if(!u||!d)return;try{UID=await u.id()}catch(e){return}if(!UID)return;
+ DB=d;SY.st="sync";KINDS.forEach(k=>col(k).onSnapshot(sn=>onRemote(k,sn),()=>{SY.st="err";render()}));render()}
+const IN_CLAUDE=typeof claude!="undefined";
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let G={id:lsGet("cm_gid")||"",email:"",on:false,msg:"",tk:null,exp:0,busy:false,t:null},DL={};
+try{const x=JSON.parse(lsGet("cm_g")||"{}");G.on=!!x.on;G.email=x.email||"";DL=JSON.parse(lsGet("cm_dlast")||"{}")}catch(e){}
+const byId=(a,b)=>String(a.id)<String(b.id)?-1:1;
+const snapG=()=>({v:1,works:[...S.works].sort(byId),templates:[...S.templates].sort(byId),contests:[...S.contests].sort(byId),sites:[...S.sites].sort(byId),filtri:S.filtri||null});
+function gScript(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const x=document.createElement("script");x.src="https://accounts.google.com/gsi/client";x.onload=()=>res();x.onerror=()=>rej(new Error("script Google non caricato"));document.head.appendChild(x)})}
+async function gToken(inter){if(G.tk&&Date.now()<G.exp-60000)return G.tk;await gScript();
+ return new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:G.id,scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email",
+  callback:r=>{if(r.error)return rej(new Error(r.error));G.tk=r.access_token;G.exp=Date.now()+(+r.expires_in||3600)*1000;res(G.tk)},error_callback:e=>rej(new Error(e&&e.type||"accesso annullato"))});
+  tc.requestAccessToken({prompt:inter?"":"none"})})}
+const gf=async(u,o={})=>{const r=await fetch(u,{...o,headers:{...(o.headers||{}),authorization:"Bearer "+G.tk}});if(!r.ok)throw new Error("Drive "+r.status);return r};
+function mergeRemote(rem){let any=false;
+ for(const k of KINDS){const ra=k=="meta"?(rem.filtri?[{id:"filtri",...rem.filtri}]:[]):(Array.isArray(rem[k])?rem[k]:[]);
+  const R={};ra.forEach(x=>{if(x&&x.id)R[x.id]=x});const L=DL[k]=DL[k]||{},cur=jmap(k);let a=arr(k).slice(),ch=false;
+  const idx=id=>a.findIndex(x=>x.id==id),rm=id=>{const i=idx(id);if(i>=0){a.splice(i,1);ch=true}},set=(id,o)=>{const i=idx(id);if(i<0)a.push(o);else a[i]=o;ch=true};
+  for(const id in R){const rj=JSON.stringify(R[id]),lj=cur[id];
+   if(lj===undefined){if(!(id in L))set(id,R[id])}
+   else if(lj!==rj&&L[id]!==rj)set(id,R[id])}
+  for(const id in cur)if(!(id in R)&&(id in L))rm(id);
+  if(ch){put(k,a);any=true}}
+ if(any){migra();saveLocal()}return any}
+async function gSync(inter){if(!G.id||G.busy||IN_CLAUDE)return;G.busy=true;let ch=false;
+ try{await gToken(!!inter);
+  if(!G.email){const u=await(await gf("https://www.googleapis.com/oauth2/v3/userinfo")).json();G.email=u.email||""}
+  const q=encodeURIComponent("name='composer-manager.json'");
+  const l=await(await gf(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id)`)).json();
+  const id=l.files&&l.files[0]&&l.files[0].id;let rem=null,rtxt="";
+  if(id){rtxt=await(await gf(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).text();try{rem=JSON.parse(rtxt)}catch(e){rem=null}}
+  if(rem)ch=mergeRemote(rem);
+  const txt=JSON.stringify(snapG());
+  if(txt!==rtxt){
+   if(id)await gf(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:"PATCH",headers:{"content-type":"application/json"},body:txt});
+   else{const b="cmb"+Date.now(),body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:"composer-manager.json",parents:["appDataFolder"]})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${txt}\r\n--${b}--`;
+    await gf("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{"content-type":"multipart/related; boundary="+b},body})}}
+  DL={};KINDS.forEach(k=>DL[k]=jmap(k));lsSet("cm_dlast",JSON.stringify(DL));
+  G.on=true;lsSet("cm_g",JSON.stringify({on:true,email:G.email}));G.msg="Ultima sincronizzazione: "+new Date().toLocaleTimeString("it-IT")}
+ catch(e){G.msg="Sincronizzazione non riuscita ("+(e&&e.message||"errore")+"). Premi «Sincronizza ora» per accedere di nuovo."}
+ G.busy=false;if(!showForm&&(ch||V=="cat"))render();else chipUpd()}
+function gSoon(){if(IN_CLAUDE||!G.on||!G.id)return;clearTimeout(G.t);G.t=setTimeout(()=>gSync(false),2000)}
+function gOut(){try{if(G.tk&&window.google)google.accounts.oauth2.revoke(G.tk,()=>{})}catch(e){}G.on=false;G.tk=null;G.email="";G.msg="Disconnesso da Google.";DL={};lsSet("cm_dlast","{}");lsSet("cm_g","{}")}
+function gHTML(){if(IN_CLAUDE)return `<p class="m">Per collegare un account Google usa la versione su GitHub dell’app: qui i dati seguono già il tuo account Claude.</p>`;
+ const own=`<details><summary>Impostazioni per chi gestisce l’app</summary>${G.id&&!G.cfg?`<div class="row"><button class="g" data-a="gidX">Rimuovi ID client</button></div>`:!G.id?`<p class="m">Incolla l’ID client Google (una sola volta; meglio in config.json, così lo leggono tutti i dispositivi e tutte le persone).</p><div class="row"><input id="gid" placeholder="123456-abc.apps.googleusercontent.com" style="flex:1;min-width:200px"><button data-a="gidS">Salva ID</button></div>`:`<p class="m">L’ID client è impostato in config.json.</p>`}</details>`;
+ return `<div class="card"><b>Account Google</b>`+(!G.id?`<p class="m">Il collegamento a Google non è ancora attivato per questa app: lo attiva una sola volta chi la gestisce. Nel frattempo puoi usare l’esportazione del file.</p>`
+  :`<p class="${G.on?"ok":"wr"}">${G.on?`Collegato come ${esc(G.email||"account Google")}. I dati si sincronizzano da soli.`:"Non collegato."}</p><div class="row">${G.on?`<button data-a="gSyncNow">Sincronizza ora</button><button class="x" data-a="gOut">Esci</button>`:`<button data-a="gIn">Accedi con Google</button>`}</div>`)
+  +(G.msg?`<p class="m">${esc(G.msg)}</p>`:"")+`<p class="m">Ognuno accede con il proprio account Google e i dati vanno nel suo Drive, in una cartella nascosta visibile solo a questa app e separata da quella degli altri. L’app non salva né vede la password.</p>${own}</div>`}
+async function startG(){if(IN_CLAUDE)return;
+ try{const r=await fetch("config.json",{cache:"no-store"});const c=await r.json();if(!G.id&&c.google_client_id){G.id=c.google_client_id;G.cfg=true}if(c.android_apk_url&&/^https:\/\//.test(c.android_apk_url))AND.apk=c.android_apk_url;if(!showForm)render()}catch(e){}
+ try{if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+ if(G.id){gScript().catch(()=>{});if(G.on)gSync(false)}
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G.on&&G.id)gSync(false)});
+ window.addEventListener("focus",()=>{if(G.on&&G.id)gSync(false)});window.addEventListener("online",()=>{if(G.on&&G.id)gSync(false)});
+ setInterval(()=>{if(!document.hidden&&G.on&&G.id)gSync(false)},60000)}
+let AND={apk:"",ip:null,inst:false,msg:""};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();AND.ip=e;if(V=="and")render()});
+window.addEventListener("appinstalled",()=>{AND.inst=true;AND.ip=null;AND.msg="";if(V=="and")render()});
+async function andInst(){const isA=/Android/i.test(navigator.userAgent);
+ if(AND.ip){try{await AND.ip.prompt();const c=await AND.ip.userChoice;AND.msg=c&&c.outcome=="accepted"?"Installazione avviata: trovi l’icona nella schermata Home.":"Installazione annullata."}catch(e){AND.msg="Installazione non riuscita."}AND.ip=null}
+ else AND.msg=isA?"Apri il menu ⋮ di Chrome e scegli «Installa app» (o «Aggiungi a schermata Home»).":"Apri questa pagina da Chrome su un telefono Android e ripeti. Su iPhone: Condividi → Aggiungi a Home.";
+ render()}
+function andr(){const inst=AND.inst||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches),isA=/Android/i.test(navigator.userAgent);
+ if(IN_CLAUDE)return `<h2 style="margin-bottom:12px">Versione Android</h2><div class="card"><p>Questa è la versione dentro Claude: su Android la apri dall’app Claude con lo stesso account e i dati si sincronizzano da soli.</p><p class="m">Per installare Composer Manager come app a sé stante, apri dal telefono la versione su GitHub e vai nella sezione Android.</p></div>`;
+ return `<h2 style="margin-bottom:12px">Versione Android</h2><div class="card"><h3>Installa l’app sul telefono</h3>`+(inst?`<p class="ok">L’app è già installata su questo dispositivo.</p>`:`<p class="m">${isA?"":"Apri questa pagina dal telefono Android per installarla. "}L’app si installa da Chrome, senza Play Store, ha la sua icona e funziona anche senza connessione.</p><div class="row"><button data-a="andInst">Installa l’app su Android</button></div>`)+(AND.msg?`<p class="m">${esc(AND.msg)}</p>`:"")+`</div>`+
+ `<div class="card"><h3>File APK</h3>`+(AND.apk?`<p class="m">Scarica il file e aprilo per installare l’app. Android può chiedere di consentire l’installazione da questa fonte.</p><div class="row"><a href="${esc(AND.apk)}" rel="noopener" style="background:var(--ac);color:#fff;border-radius:6px;padding:7px 12px;text-decoration:none;font:14px system-ui,sans-serif">Scarica APK per Android</a></div>`:`<p class="m">Il file APK non è ancora disponibile. Chi gestisce l’app lo prepara una volta e ne indica l’indirizzo in config.json (campo android_apk_url): compare qui un pulsante di download.</p>`)+`</div>`}
+let cMsg="",delCf=false;
+const nrm=s=>String(s||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const cid=n=>{let h=5381;for(const ch of nrm(n))h=((h<<5)+h+ch.codePointAt(0))>>>0;return "c_"+h.toString(36)};
+const better=(a,b)=>{const oa=isOpen(a),ob=isOpen(b);if(oa!=ob)return oa;const da=a.deadline||"",db=b.deadline||"";if(da!=db)return da>db;return String(a.id)<String(b.id)};
+function dupIds(){const g={};S.contests.forEach(c=>{const k=nrm(c.name);if(k)(g[k]=g[k]||[]).push(c)});
+ return Object.values(g).filter(a=>a.length>1).flatMap(a=>{const keep=a.reduce((x,y)=>better(y,x)?y:x);return a.filter(c=>c!==keep).map(c=>c.id)})}
+function dedupC(){const ids=new Set(dupIds());if(!ids.size)return 0;S.contests=S.contests.filter(c=>!ids.has(c.id));return ids.size}
+function addFound(c){const k=nrm(c.name);if(!k)return "skip";const ex=S.contests.find(x=>nrm(x.name)==k);
+ if(!ex){S.contests.push({...c,id:cid(c.name)});return "new"}
+ if(!isOpen(ex)&&isOpen(c)&&(c.deadline||"")>(ex.deadline||"")){Object.assign(ex,c,{id:ex.id,checked:ex.checked,created:ex.created});return "upd"}
+ return "skip"}
+if(dedupC())saveLocal();
+function cleanHTML(){const ex=S.contests.filter(c=>!isOpen(c)).length,du=dupIds().length,nh=S.contests.filter(c=>c.hidden).length;if(!ex&&!du&&!cMsg&&!nh)return "";
+ return `<div class="row" style="margin:0 0 10px;align-items:center">${ex?(delCf?`<span class="wr">Eliminare ${ex} concorsi scaduti?</span><button class="x" data-a="delExp">Sì, elimina</button><button class="g" data-a="delNo">Annulla</button>`:`<button class="x" data-a="delExp">Elimina scaduti (${ex})</button>`):""}${du?`<button class="g" data-a="dedup">Rimuovi duplicati (${du})</button>`:""}${nh?`<button class="g" data-a="showH">${SH?"Nascondi i nascosti":`Mostra nascosti (${nh})`}</button>`:""}${cMsg?`<span class="ok">${esc(cMsg)}</span>`:""}</div>`}
+let SH=false;
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+const BTN='background:var(--ac);color:#fff;border-radius:6px;padding:7px 12px;text-decoration:none;font:14px system-ui,sans-serif';
+function syncChip(){let t="";if(IN_CLAUDE)t=SY.st=="sync"?"☁ Sincronizzazione attiva (account Claude)":SY.st=="err"?"⚠ Sincronizzazione interrotta":"";else if(G.on)t="☁ "+(G.msg||"Collegato a Google");return t?`<span class="m sc" style="align-self:center">${esc(t)}</span>`:""}
+function chipUpd(){const q=$("#ql");if(!q)return;const o=q.querySelector(".sc");if(o)o.remove();q.insertAdjacentHTML("beforeend",syncChip())}
+const views={cat,con,cmp,sch,not,and:andr};
+const sName=s=>s.name||(()=>{try{return new URL(s.url).hostname.replace(/^www\./,"")}catch(e){return s.url}})();
+function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==V));$("#ql").innerHTML=S.sites.map(s=>`<a class="ch" style="text-decoration:none;color:var(--ac)" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(sName(s))}</a>`).join("");chipUpd();$("#v").innerHTML=views[V]()}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("nav button");if(t){V=t.dataset.t;showForm=false;editing=null;Q="";cMsg="";delCf=false;render();return}
+ const b=e.target.closest("[data-a]");if(!b)return;e.preventDefault();const a=b.dataset.a,id=b.dataset.id;
+ if(a=="newW"||a=="newC"){editing=null;showForm=true}
+ else if(a=="editW"||a=="editC"){editing=id;showForm=true}
+ else if(a=="cancel"){showForm=false;editing=null}
+ else if(a=="delW"){if(!S.works.find(x=>x.id==id))return;S.works=S.works.filter(x=>x.id!=id)}
+ else if(a=="delC"){S.contests=S.contests.filter(x=>x.id!=id)}
+ else if(a=="chk"){S.contests.find(x=>x.id==id).checked=new Date().toISOString().slice(0,10)}
+ else if(a=="demo"){S.works.push({id:uid(),titolo:"KOPA",cat:"Orchestra di fiati",stato:"Inedita",dur:0,org:{Flauto:2,Oboe:2,Clarinetto:3,"Clarinetto basso":1,Sassofono:4,Tromba:3,Corno:4,Trombone:3,Euphonium:2,Tuba:1,Percussioni:3}})}
+ else if(a=="saveT"){const nm=$("#tn").value.trim(),o=readOrg($("#og"));if(!nm||!Object.keys(o).length)return;S.templates.push({id:uid(),name:nm,org:o,min:readMin($("#og"))});save();
+   const keep=readForm();showForm=true;render();restore(keep);return}
+ else if(a=="saveW"){const t=$("#t").value.trim();if(!t)return;const w={id:editing||uid(),titolo:t,sub:$("#sb").value,anno:+$("#an").value||"",dur:(+$("#dm").value||0)*60+(+$("#ds").value||0),cat:$("#ct").value,stato:$("#st").value,diff:$("#df").value,prima:$("#pr").value,ed:$("#ed").value,link:$("#lk").value,org:readOrg($("#og")),perc:readPerc($("#og")),min:readMin($("#og"))};
+   const i=S.works.findIndex(x=>x.id==w.id);i<0?S.works.push(w):S.works[i]=w;showForm=false;editing=null}
+ else if(a=="saveC"){const n=$("#cn").value.trim();if(!n)return;if(S.contests.some(x=>x.id!=editing&&nrm(x.name)==nrm(n))){cMsg="Esiste già un concorso con questo nome: modificalo invece di crearne un altro.";showForm=false;editing=null;render();return}const old=S.contests.find(x=>x.id==editing)||{};const c={id:editing||uid(),created:old.created||new Date().toISOString().slice(0,10),checked:old.checked,name:n,url:(u=>/^https?:\/\//i.test(u)||!u?u:"https://"+u)($("#cu").value.trim()),deadline:$("#cd").value,min:+$("#c1").value||0,max:+$("#c2").value||0,maxP:+$("#cp").value||0,minYear:+$("#cy").value||0,etaMin:+$("#ce1").value||0,etaMax:+$("#ce2").value||0,naz:$("#cz").value.trim(),fee:$("#cf").value===""?null:+$("#cf").value,valuta:$("#cv").value||"€",stato:$("#cs").value,note:$("#cx").value,allowed:readOrg($("#ca"))};
+   const i=S.contests.findIndex(x=>x.id==c.id);i<0?S.contests.push(c):S.contests[i]=c;showForm=false;editing=null}
+ else if(a=="addS"){let u=$("#su").value.trim();if(u&&!/^https?:\/\//.test(u))u="https://"+u;if(!/^https:\/\//.test(u))return;if(S.sites.some(x=>x.url==u))return;S.sites.push({id:uid(),url:u,name:$("#sn").value.trim()})}
+ else if(a=="delS"){S.sites=S.sites.filter(x=>x.id!=id)}
+ else if(a=="pasteS"){pasting=id;showForm=false;scanMsg=""}
+ else if(a=="runS"){runScan(id);return}
+ else if(a=="expF"){esporta();return}
+ else if(a=="impF"){$("#fi").click();return}
+ else if(a=="impT"){importa($("#ft").value);return}
+ else if(a=="gidS"){const v=$("#gid").value.trim();if(!v)return;G.id=v;lsSet("cm_gid",v);gScript().catch(()=>{})}
+ else if(a=="gidX"){G.id="";G.on=false;G.tk=null;lsSet("cm_gid","");lsSet("cm_g","{}")}
+ else if(a=="gIn"||a=="gSyncNow"){gSync(true);return}
+ else if(a=="gOut"){gOut()}
+ else if(a=="andInst"){andInst();return}
+ else if(a=="delExp"){if(!delCf){delCf=true;render();return}const n0=S.contests.length;S.contests=S.contests.filter(isOpen);cMsg=`Eliminati ${n0-S.contests.length} concorsi scaduti.`;delCf=false}
+ else if(a=="hideC"){const c=S.contests.find(x=>x.id==id);if(c){c.hidden=!c.hidden;cMsg=c.hidden?`«${c.name}» nascosto: non compare più nell’elenco, nello scadenziario né nelle notifiche.`:`«${c.name}» ripristinato.`}}
+ else if(a=="showH"){SH=!SH;render();return}
+ else if(a=="delNo"){delCf=false;render();return}
+ else if(a=="dedup"){cMsg=`Rimossi ${dedupC()} duplicati.`}
+ else if(a=="exp"){$("#bk").value=JSON.stringify(S);return}
+ else if(a=="imp"){try{const d=JSON.parse($("#bk").value);if(d.works&&d.contests){S=Object.assign({works:[],contests:[],templates:[],sites:[]},d)}}catch(x){return}}
+ save();render()});
+document.addEventListener("change",e=>{if(e.target.id=="tp"){const t=S.templates.find(x=>x.id==e.target.value);if(t)setOrg($("#og"),t.org,t.min)}});
+function readForm(){const ids=["t","sb","an","dm","ds","ct","st","df","pr","ed","lk"];const o={};ids.forEach(i=>o[i]=$("#"+i).value);o.org=readOrg($("#og"));o.perc=readPerc($("#og"));o.min=readMin($("#og"));return o}
+function restore(o){Object.keys(o).forEach(i=>{if(i!="org"&&i!="perc"&&i!="min")$("#"+i).value=o[i]});setOrg($("#og"),o.org,o.min);$("#og").querySelectorAll("input.pp").forEach((x,i)=>x.value=(o.perc||[])[i]||"")}
+render();
+startSync();
+startG();
+</script></body></html>
