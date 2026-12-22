@@ -47,7 +47,7 @@ const CATS=["Orchestra","Orchestra di fiati","Orchestra d’archi","Camera","Sol
 let S={works:[],contests:[],templates:[],sites:[]},V="con",editing=null,showForm=false,pasting=null,scanMsg="";
 try{const r=localStorage.getItem("cm");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem("cm",JSON.stringify(S))}catch(e){}};
-const save=()=>{saveLocal();pushSoon();gSoon()};
+const save=()=>{dedupC();saveLocal();pushSoon();gSoon()};
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=s=>Math.floor(s/60)+"’"+String(s%60).padStart(2,"0")+"”";
@@ -132,11 +132,11 @@ async function runScan(id){const s=S.sites.find(x=>x.id==id),t=$("#pt").value.tr
  if(!sm){st.textContent="Estrazione non disponibile in questo contesto.";return}
  st.textContent="Claude sta leggendo la pagina…";const ALL=Object.values(INSTR).flat();
  try{const r=await sm.json(`Dal testo di una pagina di bandi di concorsi di composizione estrai i concorsi. Rispondi SOLO con un array JSON di oggetti {name,url,deadline (AAAA-MM-GG o ""),min (minuti minimi, 0 se assente),max (minuti massimi, 0),maxP (numero massimo di esecutori, 0),minYear (0),etaMin (0),etaMax (0 = nessun limite d’età massimo),naz (paesi ammessi in italiano separati da virgola; stringa vuota se aperto a tutte le nazionalità),fee (quota di iscrizione numerica, 0 se gratuito, null se non indicata),valuta (es. EUR),stato ("Inedita" se sono ammesse solo opere inedite, altrimenti ""),allowed (array scelto SOLO tra: ${ALL.join(", ")}; vuoto se l’organico è libero),note (una riga)}. Data odierna: ${new Date().toISOString().slice(0,10)}.\n\nTESTO:\n`+t.slice(0,60000),{cache:false});
-  let n=0;(Array.isArray(r)?r:[]).forEach(c=>{if(!c||!c.name||S.contests.some(x=>x.name.toLowerCase()==String(c.name).toLowerCase()))return;
-   S.contests.push({id:uid(),created:new Date().toISOString().slice(0,10),name:String(c.name),url:/^https:\/\//.test(c.url||"")?c.url:s.url,deadline:/^\d{4}-\d\d-\d\d$/.test(c.deadline)?c.deadline:"",min:+c.min||0,max:+c.max||0,maxP:+c.maxP||0,minYear:+c.minYear||0,etaMin:+c.etaMin||0,etaMax:+c.etaMax||0,naz:Array.isArray(c.naz)?c.naz.join(", "):String(c.naz||""),fee:typeof c.fee=="number"?c.fee:null,valuta:String(c.valuta||"€"),stato:c.stato=="Inedita"?"Inedita":"",note:String(c.note||""),allowed:Object.fromEntries((c.allowed||[]).filter(k=>ALL.includes(k)).map(k=>[k,1]))});n++});
+  let n=0;(Array.isArray(r)?r:[]).forEach(c=>{if(!c||!c.name)return;
+   if(addFound({created:new Date().toISOString().slice(0,10),name:String(c.name),url:/^https:\/\//.test(c.url||"")?c.url:s.url,deadline:/^\d{4}-\d\d-\d\d$/.test(c.deadline)?c.deadline:"",min:+c.min||0,max:+c.max||0,maxP:+c.maxP||0,minYear:+c.minYear||0,etaMin:+c.etaMin||0,etaMax:+c.etaMax||0,naz:Array.isArray(c.naz)?c.naz.join(", "):String(c.naz||""),fee:typeof c.fee=="number"?c.fee:null,valuta:String(c.valuta||"€"),stato:c.stato=="Inedita"?"Inedita":"",note:String(c.note||""),allowed:Object.fromEntries((c.allowed||[]).filter(k=>ALL.includes(k)).map(k=>[k,1]))})!="skip")n++});
   s.scanned=new Date().toISOString().slice(0,10);pasting=null;scanMsg=n?`Aggiunti ${n} nuovi concorsi dal sito.`:"Nessun nuovo concorso trovato nel testo incollato.";save();render()
  }catch(e){st.textContent=e&&e.code=="not_granted"?"Permesso negato.":"Errore durante l’estrazione."}}
-function con(){let h=scanHTML()+filtriHTML()+sitesHTML()+`<div class="bar" style="margin-top:14px"><h2>Concorsi (${S.contests.length})</h2><button data-a="newC">+ Nuovo concorso</button></div>`;
+function con(){let h=scanHTML()+filtriHTML()+sitesHTML()+`<div class="bar" style="margin-top:14px"><h2>Concorsi (${S.contests.length})</h2><button data-a="newC">+ Nuovo concorso</button></div>${cleanHTML()}`;
  if(showForm)h+=cForm();
  return h+sbox()+`<div id="lst">`+conList()+`</div>`}
 function conList(){return S.contests.filter(cm).filter(c=>!(F().nascondi&&fProb(c).length)).map(c=>{const d=days(c);return `<div class="card"><h3>${esc(c.name)} ${isOpen(c)?`<span class="b ok">aperto</span>`:`<span class="b er">scaduto</span>`}</h3>
@@ -199,7 +199,7 @@ async function esporta(){const nome=`catalogo-opere-${new Date().toISOString().s
 function unisci(d){let n=0;
  (d.works||[]).forEach(w=>{if(!w||!w.titolo)return;if(S.works.some(x=>x.id==w.id||(x.titolo==w.titolo&&x.anno==w.anno)))return;S.works.push({...w,id:w.id||uid()});n++});
  (d.templates||[]).forEach(t=>{if(t&&t.name&&!S.templates.some(x=>x.name==t.name))S.templates.push({...t,id:t.id||uid()})});
- (d.contests||[]).forEach(c=>{if(c&&c.name&&!S.contests.some(x=>x.name.toLowerCase()==c.name.toLowerCase()))S.contests.push({...c,id:c.id||uid()})});
+ (d.contests||[]).forEach(c=>{if(c&&c.name&&!S.contests.some(x=>nrm(x.name)==nrm(c.name)))S.contests.push({...c,id:c.id||cid(c.name)})});
  (d.sites||[]).forEach(x=>{if(x&&x.url&&!S.sites.some(y=>y.url==x.url))S.sites.push({...x,id:x.id||uid()})});
  if(d.filtri&&!S.filtri)S.filtri=d.filtri;return n}
 function importa(txt){try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.works))throw 0;const sost=($("#im")||{}).value=="s";
@@ -304,11 +304,25 @@ function andr(){const inst=AND.inst||(window.matchMedia&&matchMedia("(display-mo
  if(IN_CLAUDE)return `<h2 style="margin-bottom:12px">Versione Android</h2><div class="card"><p>Questa è la versione dentro Claude: su Android la apri dall’app Claude con lo stesso account e i dati si sincronizzano da soli.</p><p class="m">Per installare Composer Manager come app a sé stante, apri dal telefono la versione su GitHub e vai nella sezione Android.</p></div>`;
  return `<h2 style="margin-bottom:12px">Versione Android</h2><div class="card"><h3>Installa l’app sul telefono</h3>`+(inst?`<p class="ok">L’app è già installata su questo dispositivo.</p>`:`<p class="m">${isA?"":"Apri questa pagina dal telefono Android per installarla. "}L’app si installa da Chrome, senza Play Store, ha la sua icona e funziona anche senza connessione.</p><div class="row"><button data-a="andInst">Installa l’app su Android</button></div>`)+(AND.msg?`<p class="m">${esc(AND.msg)}</p>`:"")+`</div>`+
  `<div class="card"><h3>File APK</h3>`+(AND.apk?`<p class="m">Scarica il file e aprilo per installare l’app. Android può chiedere di consentire l’installazione da questa fonte.</p><div class="row"><a href="${esc(AND.apk)}" rel="noopener" style="background:var(--ac);color:#fff;border-radius:6px;padding:7px 12px;text-decoration:none;font:14px system-ui,sans-serif">Scarica APK per Android</a></div>`:`<p class="m">Il file APK non è ancora disponibile. Chi gestisce l’app lo prepara una volta e ne indica l’indirizzo in config.json (campo android_apk_url): compare qui un pulsante di download.</p>`)+`</div>`}
+let cMsg="",delCf=false;
+const nrm=s=>String(s||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const cid=n=>{let h=5381;for(const ch of nrm(n))h=((h<<5)+h+ch.codePointAt(0))>>>0;return "c_"+h.toString(36)};
+const better=(a,b)=>{const oa=isOpen(a),ob=isOpen(b);if(oa!=ob)return oa;const da=a.deadline||"",db=b.deadline||"";if(da!=db)return da>db;return String(a.id)<String(b.id)};
+function dupIds(){const g={};S.contests.forEach(c=>{const k=nrm(c.name);if(k)(g[k]=g[k]||[]).push(c)});
+ return Object.values(g).filter(a=>a.length>1).flatMap(a=>{const keep=a.reduce((x,y)=>better(y,x)?y:x);return a.filter(c=>c!==keep).map(c=>c.id)})}
+function dedupC(){const ids=new Set(dupIds());if(!ids.size)return 0;S.contests=S.contests.filter(c=>!ids.has(c.id));return ids.size}
+function addFound(c){const k=nrm(c.name);if(!k)return "skip";const ex=S.contests.find(x=>nrm(x.name)==k);
+ if(!ex){S.contests.push({...c,id:cid(c.name)});return "new"}
+ if(!isOpen(ex)&&isOpen(c)&&(c.deadline||"")>(ex.deadline||"")){Object.assign(ex,c,{id:ex.id,checked:ex.checked,created:ex.created});return "upd"}
+ return "skip"}
+if(dedupC())saveLocal();
+function cleanHTML(){const ex=S.contests.filter(c=>!isOpen(c)).length,du=dupIds().length;if(!ex&&!du&&!cMsg)return "";
+ return `<div class="row" style="margin:0 0 10px;align-items:center">${ex?(delCf?`<span class="wr">Eliminare ${ex} concorsi scaduti?</span><button class="x" data-a="delExp">Sì, elimina</button><button class="g" data-a="delNo">Annulla</button>`:`<button class="x" data-a="delExp">Elimina scaduti (${ex})</button>`):""}${du?`<button class="g" data-a="dedup">Rimuovi duplicati (${du})</button>`:""}${cMsg?`<span class="ok">${esc(cMsg)}</span>`:""}</div>`}
 const views={cat,con,cmp,sch,not,and:andr};
 const sName=s=>s.name||(()=>{try{return new URL(s.url).hostname.replace(/^www\./,"")}catch(e){return s.url}})();
 function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==V));$("#ql").innerHTML=S.sites.map(s=>`<a class="ch" style="text-decoration:none;color:var(--ac)" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(sName(s))}</a>`).join("");$("#v").innerHTML=views[V]()}
 document.addEventListener("click",e=>{
- const t=e.target.closest("nav button");if(t){V=t.dataset.t;showForm=false;editing=null;Q="";render();return}
+ const t=e.target.closest("nav button");if(t){V=t.dataset.t;showForm=false;editing=null;Q="";cMsg="";delCf=false;render();return}
  const b=e.target.closest("[data-a]");if(!b)return;e.preventDefault();const a=b.dataset.a,id=b.dataset.id;
  if(a=="newW"||a=="newC"){editing=null;showForm=true}
  else if(a=="editW"||a=="editC"){editing=id;showForm=true}
@@ -321,7 +335,7 @@ document.addEventListener("click",e=>{
    const keep=readForm();showForm=true;render();restore(keep);return}
  else if(a=="saveW"){const t=$("#t").value.trim();if(!t)return;const w={id:editing||uid(),titolo:t,sub:$("#sb").value,anno:+$("#an").value||"",dur:(+$("#dm").value||0)*60+(+$("#ds").value||0),cat:$("#ct").value,stato:$("#st").value,diff:$("#df").value,prima:$("#pr").value,ed:$("#ed").value,link:$("#lk").value,org:readOrg($("#og")),perc:readPerc($("#og"))};
    const i=S.works.findIndex(x=>x.id==w.id);i<0?S.works.push(w):S.works[i]=w;showForm=false;editing=null}
- else if(a=="saveC"){const n=$("#cn").value.trim();if(!n)return;const old=S.contests.find(x=>x.id==editing)||{};const c={id:editing||uid(),created:old.created||new Date().toISOString().slice(0,10),checked:old.checked,name:n,url:$("#cu").value,deadline:$("#cd").value,min:+$("#c1").value||0,max:+$("#c2").value||0,maxP:+$("#cp").value||0,minYear:+$("#cy").value||0,etaMin:+$("#ce1").value||0,etaMax:+$("#ce2").value||0,naz:$("#cz").value.trim(),fee:$("#cf").value===""?null:+$("#cf").value,valuta:$("#cv").value||"€",stato:$("#cs").value,note:$("#cx").value,allowed:readOrg($("#ca"))};
+ else if(a=="saveC"){const n=$("#cn").value.trim();if(!n)return;if(S.contests.some(x=>x.id!=editing&&nrm(x.name)==nrm(n))){cMsg="Esiste già un concorso con questo nome: modificalo invece di crearne un altro.";showForm=false;editing=null;render();return}const old=S.contests.find(x=>x.id==editing)||{};const c={id:editing||uid(),created:old.created||new Date().toISOString().slice(0,10),checked:old.checked,name:n,url:$("#cu").value,deadline:$("#cd").value,min:+$("#c1").value||0,max:+$("#c2").value||0,maxP:+$("#cp").value||0,minYear:+$("#cy").value||0,etaMin:+$("#ce1").value||0,etaMax:+$("#ce2").value||0,naz:$("#cz").value.trim(),fee:$("#cf").value===""?null:+$("#cf").value,valuta:$("#cv").value||"€",stato:$("#cs").value,note:$("#cx").value,allowed:readOrg($("#ca"))};
    const i=S.contests.findIndex(x=>x.id==c.id);i<0?S.contests.push(c):S.contests[i]=c;showForm=false;editing=null}
  else if(a=="addS"){let u=$("#su").value.trim();if(u&&!/^https?:\/\//.test(u))u="https://"+u;if(!/^https:\/\//.test(u))return;if(S.sites.some(x=>x.url==u))return;S.sites.push({id:uid(),url:u,name:$("#sn").value.trim()})}
  else if(a=="delS"){S.sites=S.sites.filter(x=>x.id!=id)}
@@ -335,6 +349,9 @@ document.addEventListener("click",e=>{
  else if(a=="gIn"||a=="gSyncNow"){gSync(true);return}
  else if(a=="gOut"){gOut()}
  else if(a=="andInst"){andInst();return}
+ else if(a=="delExp"){if(!delCf){delCf=true;render();return}const n0=S.contests.length;S.contests=S.contests.filter(isOpen);cMsg=`Eliminati ${n0-S.contests.length} concorsi scaduti.`;delCf=false}
+ else if(a=="delNo"){delCf=false;render();return}
+ else if(a=="dedup"){cMsg=`Rimossi ${dedupC()} duplicati.`}
  else if(a=="exp"){$("#bk").value=JSON.stringify(S);return}
  else if(a=="imp"){try{const d=JSON.parse($("#bk").value);if(d.works&&d.contests){S=Object.assign({works:[],contests:[],templates:[],sites:[]},d)}}catch(x){return}}
  save();render()});
@@ -347,8 +364,7 @@ startG();
 async function carica(){try{const m=location.hostname.match(/^(.+)\.github\.io$/),p=location.pathname.split("/")[1];
 const u=m&&p?`https://raw.githubusercontent.com/${m[1]}/${p}/main/data/concorsi.json`:"data/concorsi.json";
 const r=await fetch(u,{cache:"no-store"});if(!r.ok)return;const d=await r.json();let n=0;
-(d.concorsi||[]).forEach(c=>{if(!c.name||S.contests.some(x=>x.name.toLowerCase()==c.name.toLowerCase()))return;
-S.contests.push({...c,id:uid(),created:c.trovato||new Date().toISOString().slice(0,10),allowed:Object.fromEntries((c.allowed||[]).map(k=>[k,1]))});n++});
+(d.concorsi||[]).forEach(c=>{if(!c.name)return;if(addFound({...c,created:c.trovato||new Date().toISOString().slice(0,10),allowed:Object.fromEntries((c.allowed||[]).map(k=>[k,1]))})!="skip")n++});
 scanMsg=`Ricerca automatica del ${d.aggiornato||"?"}: ${n} nuovi concorsi trovati.`;save();render()}catch(e){}}
 carica();
 </script></body></html>
