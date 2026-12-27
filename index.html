@@ -33,7 +33,7 @@ legend{font:12px system-ui,sans-serif;color:var(--mu);padding:0 4px}
 .b{display:inline-block;border-radius:10px;padding:1px 8px;font:12px system-ui,sans-serif;border:1px solid currentColor}
 .ok{color:var(--ok)}.wr{color:var(--wr)}.er{color:var(--er)}
 .panel{border:1px dashed var(--ac);border-radius:10px;padding:12px;margin-bottom:14px;background:var(--sf)}
-a{color:var(--ac)}ul{margin:4px 0;padding-left:18px}details summary{cursor:pointer;font:13px system-ui,sans-serif;color:var(--mu)}
+a{color:var(--ac)}ul{margin:4px 0;padding-left:18px}.scroll{max-height:190px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;background:var(--bg)}details summary{cursor:pointer;font:13px system-ui,sans-serif;color:var(--mu)}
 </style></head><body>
 <header><h1>Composer Manager<small>catalogo · concorsi · compatibilità</small></h1></header>
 <nav>
@@ -41,6 +41,7 @@ a{color:var(--ac)}ul{margin:4px 0;padding-left:18px}details summary{cursor:point
 </nav>
 <div id="ql" style="max-width:900px;margin:10px auto 0;padding:0 16px;display:flex;gap:6px;flex-wrap:wrap"></div>
 <main id="v"></main>
+<footer class="m" style="text-align:center;padding:14px">Composer Manager · versione 28/12/2026</footer>
 <script>
 const INSTR={"Legni": ["Flauto", "Ottavino", "Flauto contralto", "Flauto basso", "Flauto contrabbasso", "Flauto dolce", "Oboe", "Oboe d’amore", "Corno inglese", "Heckelphone", "Clarinetto piccolo", "Clarinetto", "Clarinetto in La", "Clarinetto contralto", "Clarinetto basso", "Clarinetto contrabbasso", "Clarinetto di bassetto", "Corno di bassetto", "Fagotto", "Controfagotto", "Sassofono", "Sax sopranino", "Sax soprano", "Sax contralto", "Sax tenore", "Sax baritono", "Sax basso", "Sax contrabbasso"], "Ottoni": ["Tromba", "Tromba piccola", "Tromba bassa", "Cornetta", "Flicorno soprano", "Flicorno", "Flicorno contralto", "Flicorno tenore", "Flicorno baritono", "Flicorno basso", "Flicorno basso grave", "Corno", "Tuba wagneriana", "Trombone", "Trombone contralto", "Trombone basso", "Trombone contrabbasso", "Cimbasso", "Euphonium", "Baritono (ottone)", "Tuba", "Sousafono"], "Timpani": ["Timpani"], "Percussioni": ["Percussioni"], "Archi · sezioni": ["Violini I", "Violini II", "Viole", "Violoncelli", "Contrabbassi"], "Archi · solisti": ["Violino", "Viola", "Violoncello", "Contrabbasso", "Viola d’amore", "Viola da gamba"], "Tastiere": ["Pianoforte", "Organo", "Clavicembalo", "Celesta", "Fisarmonica", "Harmonium", "Sintetizzatore"], "Corde pizzicate": ["Arpa", "Chitarra", "Chitarra elettrica", "Basso elettrico", "Mandolino", "Liuto", "Banjo", "Ukulele"], "Voci": ["Voce", "Soprano", "Mezzosoprano", "Contralto", "Controtenore", "Tenore", "Baritono", "Basso", "Voce recitante", "Voci bianche", "Coro"], "Elettronica": ["Elettronica / nastro", "Live electronics", "Sampler"], "Altri strumenti": ["Armonica a bocca", "Ocarina", "Zampogna"]};
 const CATS=["Orchestra","Orchestra di fiati","Orchestra d’archi","Camera","Solista","Coro","Elettronica","Altro"],STATI=["Inedita","Eseguita","Pubblicata"],DIFF=["Facile","Medio","Avanzato","Virtuosistico"];
@@ -124,8 +125,8 @@ function cForm(){const c=S.contests.find(x=>x.id==editing)||{allowed:{}};
  <div class="row"><button data-a="saveC">Salva concorso</button><button class="g" data-a="cancel">Annulla</button></div></div>`}
 function scanHTML(){const hits=S.contests.filter(c=>isOpen(c)&&!c.hidden).map(c=>({c,k:okWorks(c)})).filter(x=>x.k.length);
  const old=S.sites.filter(s=>!s.scanned||(today()-new Date(s.scanned))/864e5>7);
- return `<div class="panel"><b>Ricerca automatica all’apertura</b> <span class="m">${new Date().toLocaleDateString("it-IT")}</span>`+
- (hits.length?`<p>Puoi partecipare a ${hits.length} concors${hits.length>1?"i aperti":"o aperto"}:</p><ul>${hits.map(x=>`<li><b>${esc(x.c.name)}</b>${x.c.deadline?` <span class="m">(scade tra ${days(x.c)} giorni)</span>`:""} — ${x.k.map(w=>esc(w.titolo)).join(", ")}</li>`).join("")}</ul>`:`<p class="m">${S.contests.length?"Nessun concorso aperto compatibile con il catalogo.":"Aggiungi un sito o un concorso per iniziare."}</p>`)+
+ return `<div class="panel"><b>Ricerca automatica all’apertura</b> <span class="m">${new Date().toLocaleDateString("it-IT")}</span>`+foundHTML()+
+ (hits.length?`<p>Puoi partecipare a ${hits.length} concors${hits.length>1?"i aperti":"o aperto"}:</p><div class="scroll"><ul>${hits.map(x=>`<li><b>${esc(x.c.name)}</b>${safeUrl(x.c.url)?` <a href="${esc(safeUrl(x.c.url))}" target="_blank" rel="noopener">Consulta ↗</a>`:""}${x.c.deadline?` <span class="m">(scade tra ${days(x.c)} giorni)</span>`:""} — ${x.k.map(w=>esc(w.titolo)).join(", ")}</li>`).join("")}</ul></div>`:`<p class="m">${S.contests.length?"Nessun concorso aperto compatibile con il catalogo.":"Aggiungi un sito o un concorso per iniziare."}</p>`)+
  (old.length?`<p class="wr">Siti da riesaminare (mai analizzati o oltre 7 giorni): ${old.length}</p>`:"")+(scanMsg?`<p class="ok">${esc(scanMsg)}</p>`:"")+`</div>`}
 function sitesHTML(){return `<div class="card"><h3>Siti dei concorsi</h3><div class="row"><input id="sn" placeholder="Nome (facoltativo)" style="max-width:170px"><input id="su" placeholder="https://… pagina che pubblica i bandi" style="flex:1;min-width:180px"><button data-a="addS">Aggiungi sito</button></div>`+
  S.sites.map(s=>`<div style="margin-top:10px"><div class="row" style="align-items:center"><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(sName(s))}</b></a><span class="m">analizzato: ${s.scanned?new Date(s.scanned).toLocaleDateString("it-IT"):"mai"}</span><button class="g" data-a="pasteS" data-id="${s.id}">Analizza pagina</button><button class="x" data-a="delS" data-id="${s.id}">×</button></div>`+
@@ -139,10 +140,10 @@ async function runScan(id){const s=S.sites.find(x=>x.id==id),t=$("#pt").value.tr
    if(addFound({created:new Date().toISOString().slice(0,10),name:String(c.name),url:/^https:\/\//.test(c.url||"")?c.url:s.url,deadline:/^\d{4}-\d\d-\d\d$/.test(c.deadline)?c.deadline:"",min:+c.min||0,max:+c.max||0,maxP:+c.maxP||0,minYear:+c.minYear||0,etaMin:+c.etaMin||0,etaMax:+c.etaMax||0,naz:Array.isArray(c.naz)?c.naz.join(", "):String(c.naz||""),fee:typeof c.fee=="number"?c.fee:null,valuta:String(c.valuta||"€"),stato:c.stato=="Inedita"?"Inedita":"",note:String(c.note||""),allowed:Object.fromEntries((c.allowed||[]).filter(k=>ALL.includes(k)).map(k=>[k,1]))})!="skip")n++});
   s.scanned=new Date().toISOString().slice(0,10);pasting=null;scanMsg=n?`Aggiunti ${n} nuovi concorsi dal sito.`:"Nessun nuovo concorso trovato nel testo incollato.";save();render()
  }catch(e){st.textContent=e&&e.code=="not_granted"?"Permesso negato.":"Errore durante l’estrazione."}}
-function con(){let h=scanHTML()+filtriHTML()+sitesHTML()+`<div class="bar" style="margin-top:14px"><h2>Concorsi (${S.contests.length})</h2><button data-a="newC">+ Nuovo concorso</button></div>${cleanHTML()}`;
+function con(){let h=scanHTML()+filtriHTML()+sitesHTML()+deepHTML()+`<div class="bar" style="margin-top:14px"><h2>Concorsi (${S.contests.length})</h2><button data-a="newC">+ Nuovo concorso</button></div>${cleanHTML()}`;
  if(showForm)h+=cForm();
  return h+sbox()+`<div id="lst">`+conList()+`</div>`}
-function conList(){return S.contests.filter(cm).filter(c=>SH||!c.hidden).filter(c=>!(F().nascondi&&fProb(c).length)).map(c=>{const d=days(c);return `<div class="card"><h3>${esc(c.name)} ${isOpen(c)?`<span class="b ok">aperto</span>`:`<span class="b er">scaduto</span>`}${c.hidden?`<span class="b wr">nascosto</span>`:""}</h3>
+function conList(){return S.contests.filter(cm).filter(c=>SH||!c.hidden).filter(c=>!(F().nascondi&&fProb(c).length)).map(c=>{const d=days(c);return `<div class="card"><h3>${esc(c.name)} ${isOpen(c)?`<span class="b ok">aperto</span>`:`<span class="b er">scaduto</span>`}${c.hidden?`<span class="b wr">nascosto</span>`:""} <span class="b" style="color:var(--mu)">${esc(orgn(c))}</span></h3>
  ${fProb(c).length?`<div class="er m">Non idoneo ai tuoi filtri: ${fProb(c).join("; ")}</div>`:""}<div class="m">${c.deadline?"Scadenza "+new Date(c.deadline).toLocaleDateString("it-IT")+(d>=0?` (tra ${d} giorni)`:""):"Scadenza non indicata"}${c.min||c.max?` · durata ${c.min||0}–${c.max||"∞"}’`:""}${c.maxP?` · max ${c.maxP} esecutori`:""}${c.stato?" · solo inedite":""}${c.minYear?` · dal ${c.minYear}`:""}${c.fee>0?` · quota ${c.fee} ${esc(c.valuta||"€")}`:c.fee===0?" · gratuito":""}${c.etaMax||c.etaMin?` · età ${c.etaMin||0}–${c.etaMax||"∞"}`:""}${c.naz?` · solo ${esc(c.naz)}`:""}</div>
  ${Object.keys(c.allowed||{}).length?`<div class="m">Ammessi: ${Object.keys(c.allowed).join(", ")}</div>`:""}${c.note?`<div>${esc(c.note)}</div>`:""}
  <div class="m">Ultima verifica del bando: ${c.checked?new Date(c.checked).toLocaleDateString("it-IT"):"mai"}</div>
@@ -174,7 +175,7 @@ const lab=n=>enOf(n)?n+" / "+enOf(n):n;
 const hit=t=>Q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.toLowerCase().includes(w));
 const inm=o=>Object.keys(o||{}).map(n=>n+" "+enOf(n)).join(" ");
 const wm=w=>hit([w.titolo,w.sub,w.cat,w.stato,w.diff,w.anno,w.prima,w.ed,w.link,inm(w.org)].join(" "));
-const cm=c=>hit([c.name,c.note,c.url,c.deadline,c.fonte,c.stato?"inedite unpublished":"",inm(c.allowed)].join(" "));
+const cm=c=>hit([c.name,c.note,c.url,c.deadline,c.fonte,FN[c.fonte]||"",c.fonte?"trovato":"manuale",c.stato?"inedite unpublished":"",inm(c.allowed)].join(" "));
 const sbox=()=>`<input id="q" placeholder="Cerca per parole chiave… (es. clarinet 2027, banda, inedita)" value="${esc(Q)}" style="margin-bottom:10px">`;
 document.addEventListener("input",e=>{const t=e.target;
  if(t.id=="q"){Q=t.value;const l=$("#lst");if(l)l.innerHTML=V=="cat"?catList():conList()}
@@ -293,7 +294,7 @@ function gHTML(){if(IN_CLAUDE)return `<p class="m">Per collegare un account Goog
   +(G.msg?`<p class="m">${esc(G.msg)}</p>`:"")+`<p class="m">Ognuno accede con il proprio account Google e i dati vanno nel suo Drive, in una cartella nascosta visibile solo a questa app e separata da quella degli altri. L’app non salva né vede la password.</p>${own}</div>`}
 async function startG(){if(IN_CLAUDE)return;
  try{const r=await fetch("config.json",{cache:"no-store"});const c=await r.json();if(!G.id&&c.google_client_id){G.id=c.google_client_id;G.cfg=true}if(c.android_apk_url&&/^https:\/\//.test(c.android_apk_url))AND.apk=c.android_apk_url;if(!showForm)render()}catch(e){}
- try{if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+ try{if("serviceWorker" in navigator&&location.protocol=="https:"){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})}}catch(e){}
  if(G.id){gScript().catch(()=>{});if(G.on)gSync(false)}
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G.on&&G.id)gSync(false)});
  window.addEventListener("focus",()=>{if(G.on&&G.id)gSync(false)});window.addEventListener("online",()=>{if(G.on&&G.id)gSync(false)});
@@ -328,6 +329,17 @@ const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
 const BTN='background:var(--ac);color:#fff;border-radius:6px;padding:7px 12px;text-decoration:none;font:14px system-ui,sans-serif';
 function syncChip(){let t="";if(IN_CLAUDE)t=SY.st=="sync"?"☁ Sincronizzazione attiva (account Claude)":SY.st=="err"?"⚠ Sincronizzazione interrotta":"";else if(G.on)t="☁ "+(G.msg||"Collegato a Google");return t?`<span class="m sc" style="align-self:center">${esc(t)}</span>`:""}
 function chipUpd(){const q=$("#ql");if(!q)return;const o=q.querySelector(".sc");if(o)o.remove();q.insertAdjacentHTML("beforeend",syncChip())}
+let AP="";
+function deepHTML(){
+ if(IN_CLAUDE)return `<div class="card"><h3>Ricerca approfondita in rete</h3><p class="m">La ricerca approfondita per parole chiave (Composition Competition, Call for Scores…) gira su GitHub ed è disponibile nella versione GitHub dell’app: i dati delle due versioni sono separati: per portare qui i concorsi trovati usa Esporta file nella versione GitHub e Importa file qui.</p></div>`;
+ const m=location.hostname.match(/^(.+)\.github\.io$/),r=location.pathname.split("/")[1],u=m&&r?`https://github.com/${m[1]}/${r}/actions/workflows/approfondita.yml`:"";
+ return `<div class="card"><h3>Ricerca approfondita in rete</h3><p class="m">Cerca sul web con molte parole chiave (Composition Competition, Call for Scores, Call for Works, Premio di composizione… combinate con anno e organico), legge le pagine trovate, segue i collegamenti ai bandi e aggiunge qui i concorsi nuovi. Parte da sola ogni settimana.</p>
+ <p class="${AP?"ok":"m"}">${AP?"Ultima ricerca approfondita: "+esc(new Date(AP).toLocaleDateString("it-IT")):"Nessuna ricerca approfondita ancora eseguita."}</p>
+ ${u?`<div class="row"><a href="${esc(u)}" target="_blank" rel="noopener" style="${BTN}">Avvia ora la ricerca approfondita ↗</a></div><p class="m">Si apre GitHub: premi «Run workflow» (serve il tuo accesso a GitHub). Dopo 10–30 minuti ricarica l’app per vedere i nuovi concorsi.</p>`:""}</div>`}
+const FN={agente:"parole chiave",gemini:"Gemini",claude:"Claude",openrouter:"OpenRouter",groq:"Groq",mistral:"Mistral"};
+const orgn=c=>c.fonte?"trovato da: "+(FN[c.fonte]||c.fonte):"inserito a mano";
+function foundHTML(){const g={};S.contests.forEach(c=>{const k=c.fonte?(FN[c.fonte]||c.fonte):"inseriti a mano";g[k]=(g[k]||0)+1});const e=Object.entries(g);
+ return e.length?`<p class="m">Concorsi nell’elenco: ${S.contests.length} (${e.map(([k,n])=>`${esc(k)} ${n}`).join(" · ")}). Sono tutti nella lista qui sotto.</p>`:""}
 const views={cat,con,cmp,sch,not,and:andr};
 const sName=s=>s.name||(()=>{try{return new URL(s.url).hostname.replace(/^www\./,"")}catch(e){return s.url}})();
 function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==V));$("#ql").innerHTML=S.sites.map(s=>`<a class="ch" style="text-decoration:none;color:var(--ac)" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(sName(s))}</a>`).join("");chipUpd();$("#v").innerHTML=views[V]()}
@@ -377,6 +389,6 @@ async function carica(){try{const m=location.hostname.match(/^(.+)\.github\.io$/
 const u=m&&p?`https://raw.githubusercontent.com/${m[1]}/${p}/main/data/concorsi.json`:"data/concorsi.json";
 const r=await fetch(u,{cache:"no-store"});if(!r.ok)return;const d=await r.json();let n=0;
 (d.concorsi||[]).forEach(c=>{if(!c.name)return;if(addFound({...c,created:c.trovato||new Date().toISOString().slice(0,10),allowed:Object.fromEntries((c.allowed||[]).map(k=>[k,1]))})!="skip")n++});
-scanMsg=`Ricerca automatica del ${d.aggiornato||"?"}: ${n} nuovi concorsi trovati.`;save();render()}catch(e){}}
+AP=d.approfondita||"";scanMsg=`Ricerca automatica del ${d.aggiornato||"?"}: ${n} nuovi concorsi trovati.`;save();render()}catch(e){}}
 carica();
 </script></body></html>

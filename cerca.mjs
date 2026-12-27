@@ -1,22 +1,22 @@
 import fs from "node:fs";
 const cfg = JSON.parse(fs.readFileSync("config.json", "utf8"));
 const oggi = new Date().toISOString().slice(0, 10);
-const schema = `Rispondi SOLO con un array JSON di oggetti {name,url,deadline ("AAAA-MM-GG" o ""),min (minuti minimi, 0 se assente),max (minuti massimi, 0),maxP (esecutori massimi, 0),minYear (0),etaMin (0),etaMax (0 = nessun limite d’età massimo),naz (paesi ammessi in italiano separati da virgola; stringa vuota se aperto a tutte le nazionalità),fee (quota di iscrizione numerica, 0 se gratuito, null se non indicata),valuta (es. EUR),stato ("Inedita" se solo opere inedite, altrimenti ""),allowed (array scelto SOLO tra: ${cfg.strumenti.map(n => n + (cfg.inglese?.[n] ? " (" + cfg.inglese[n] + ")" : "")).join(", ")}; scrivi sempre solo il nome italiano, senza le parentesi; vuoto se organico libero),note (una riga)}. Includi solo concorsi aperti (scadenza dopo ${oggi}) con una pagina ufficiale. Non inventare nulla. Se non ce ne sono, rispondi [].`;
+const schema = `Rispondi SOLO con un array JSON di oggetti {name,url,deadline ("AAAA-MM-GG" o ""),min (minuti minimi, 0 se assente),max (minuti massimi, 0),maxP (esecutori massimi, 0),minYear (0),etaMin (0),etaMax (0 = nessun limite d’età massimo),naz (paesi ammessi in italiano separati da virgola; stringa vuota se aperto a tutte le nazionalità),fee (quota di iscrizione numerica, 0 se gratuito, null se non indicata),valuta (es. EUR),stato ("Inedita" se solo opere inedite, altrimenti ""),allowed (array scelto SOLO tra: ${cfg.strumenti.map(n => n + (cfg.inglese?.[n] ? " (" + cfg.inglese[n] + ")" : "")).join(", ")}; scrivi sempre solo il nome italiano, senza le parentesi; vuoto se organico libero),note (una riga),pagina (indirizzo della FONTE da cui hai letto il concorso, se presente nel testo)}. Includi solo concorsi aperti (scadenza dopo ${oggi}) con una pagina ufficiale. Non inventare nulla. Se non ce ne sono, rispondi [].`;
 const UA = { "user-agent": "Mozilla/5.0 (compatible; ComposerManager/1.0)" };
 const testo = h => h.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 async function scarica(u) { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(r.status); return r.text(); }
 
 async function leggiSiti() {
-  const out = [];
+  const out = [], visti = new Set();
   for (const s of cfg.siti) {
     try {
-      const h = await scarica(s); let t = `\nFONTE: ${s}\n${testo(h).slice(0, 5000)}\n`;
-      const host = new URL(s).hostname, visti = new Set([s]); let n = 0;
+      const h = await scarica(s); let t = `\nFONTE: ${s}\n${testo(h).slice(0, 8000)}\n`;
+      const host = new URL(s).hostname; visti.add(s); let n = 0;
       for (const m of h.matchAll(/href="([^"#]+)"/gi)) {
-        if (n >= 3) break; let u; try { u = new URL(m[1], s).href } catch { continue }
-        if (visti.has(u) || new URL(u).hostname !== host || !/bando|concors|call|competition|contest|award|prize|regolament|rules|opportunit/i.test(u)) continue;
+        if (n >= 5) break; let u; try { u = new URL(m[1], s).href } catch { continue }
+        if (visti.has(u) || new URL(u).hostname !== host || !/bando|concors|call|competition|contest|award|prize|regolament|rules|opportunit|\/opps?\//i.test(u)) continue;
         visti.add(u); n++;
-        try { t += `\nFONTE: ${u}\n${testo(await scarica(u)).slice(0, 1500)}\n` } catch { }
+        try { t += `\nFONTE: ${u}\n${testo(await scarica(u)).slice(0, 1200)}\n` } catch { }
       }
       out.push(t);
     } catch (e) { console.error("Sito non leggibile:", s, e.message) }
@@ -75,10 +75,13 @@ function estrai(t, fonte) {
   return JSON.parse(t.slice(a, b + 1)).map(c => ({ ...c, fonte }));
 }
 function pulisci(c) {
-  if (!c || !c.name || !/^https:\/\//.test(c.url || "")) return null;
+  if (!c || !c.name) return null;
+  const web = u => /^https?:\/\//.test(u || "") ? u : "";
+  const url = web(c.url) || web(c.pagina);
   const dl = /^\d{4}-\d\d-\d\d$/.test(c.deadline) ? c.deadline : "";
   if (dl && dl < oggi) return null;
-  return { name: String(c.name), url: c.url, deadline: dl, min: +c.min || 0, max: +c.max || 0, maxP: +c.maxP || 0, minYear: +c.minYear || 0, etaMin: +c.etaMin || 0, etaMax: +c.etaMax || 0, naz: Array.isArray(c.naz) ? c.naz.join(", ") : String(c.naz || ""), fee: typeof c.fee === "number" ? c.fee : null, valuta: String(c.valuta || "€"),
+  if (!url && !dl) return null;
+  return { name: String(c.name), url, deadline: dl, min: +c.min || 0, max: +c.max || 0, maxP: +c.maxP || 0, minYear: +c.minYear || 0, etaMin: +c.etaMin || 0, etaMax: +c.etaMax || 0, naz: Array.isArray(c.naz) ? c.naz.join(", ") : String(c.naz || ""), fee: typeof c.fee === "number" ? c.fee : null, valuta: String(c.valuta || "€"),
     stato: c.stato === "Inedita" ? "Inedita" : "", note: String(c.note || ""), allowed: (c.allowed || []).filter(x => cfg.strumenti.includes(x)), fonte: c.fonte, trovato: oggi };
 }
 async function chat(prompt) {
@@ -109,30 +112,66 @@ async function geminiCerca(q) {
   return estrai((j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join(""), "agente");
 }
 // Agente: cerca con le parole chiave, legge le pagine trovate, estrae i concorsi e propone nuove ricerche.
+// Con --approfondita: più parole chiave combinate (anno, organico), più risultati, segue i collegamenti utili e fa più giri.
+const DEEP = process.argv.includes("--approfondita") || process.env.CM_DEEP === "1";
+const nrm = s => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const KW = /deadline|scadenza|call for|competition|contest|prize|award|concorso|bando|submission|candidatur|wettbewerb|concours|concurso/i;
+const LINK = /call for|competition|contest|prize|award|bando|concors|apply|submission|guideline|rules|regolament|score|wettbewerb|concours/i;
+const NO = /facebook|twitter|instagram|youtube|linkedin|google|mailto:|javascript:|\.(jpe?g|png|gif|zip|pdf|mp3|mp4)(\?|$)/i;
+function linkUtili(h, base, n) {
+  const out = []; const re = /<a\s[^>]*href="([^"#]+)"[^>]*>([\s\S]*?)<\/a>/gi; let m;
+  while ((m = re.exec(h)) && out.length < n) {
+    let u; try { u = new URL(m[1], base).href } catch { continue }
+    if (!/^https?:/.test(u) || NO.test(u) || out.includes(u)) continue;
+    if (LINK.test(u + " " + testo(m[2]))) out.push(u);
+  }
+  return out;
+}
+function queryApprofondite(D, n) {
+  const y = new Date().getFullYear(), anni = D.anni || (new Date().getMonth() >= 5 ? [y + 1, y + 2] : [y, y + 1]);
+  const base = D.parole_chiave_base || ["Composition Competition", "Call for Scores", "Call for Works", "Call for Submissions", "Composition Prize", "Composition Award", "Commission Competition", "Concorso di composizione", "Premio di composizione", "Kompositionswettbewerb"];
+  const ctx = D.contesti || ["wind orchestra", "orchestra", "chamber ensemble", "unpublished work", "open to all ages", "international"];
+  const tutte = [];
+  for (const k of base) { for (const a of anni) tutte.push(`${k} ${a}`); for (const c of ctx) tutte.push(`${k} ${anni[0]} ${c}`) }
+  const inizio = Math.floor(Date.now() / 6e4) % tutte.length;
+  return Array.from({ length: Math.min(n, tutte.length) }, (_, i) => tutte[(inizio + i * 7) % tutte.length]).filter((q, i, a) => a.indexOf(q) === i);
+}
 async function agente() {
   const T = !!process.env.TAVILY_API_KEY;
   if (!T && !process.env.GEMINI_API_KEY) return null;
-  const A = cfg.agente || {}, giri = A.giri || 2, perGiro = A.query_per_giro || 6, maxPag = A.pagine_per_giro || 12;
+  const D = { giri: 3, query_per_giro: 16, risultati_per_query: 8, pagine_per_giro: 30, link_per_pagina: 2, ...(cfg.approfondita || {}) };
+  const A = DEEP ? { ...D, interessi: (cfg.agente || {}).interessi } : cfg.agente || {};
+  const giri = A.giri || 2, maxPag = A.pagine_per_giro || 12, nRis = DEEP ? D.risultati_per_query : 5;
+  const perGiro = (DEEP && !T) ? Math.min(A.query_per_giro, 8) : (A.query_per_giro || 6);
   const usate = new Set(), viste = new Set(), trovati = []; let ok = 0;
-  // con molte parole chiave, ogni giorno ne usa un gruppo diverso: in pochi giorni le copre tutte
-  const inizio = (Math.floor(Date.now() / 864e5) * perGiro) % cfg.query.length;
-  let queries = Array.from({ length: Math.min(perGiro, cfg.query.length) }, (_, i) => cfg.query[(inizio + i) % cfg.query.length]);
+  let queries;
+  if (DEEP) queries = queryApprofondite(D, perGiro);
+  else {
+    // con molte parole chiave, ogni giorno ne usa un gruppo diverso: in pochi giorni le copre tutte
+    const inizio = (Math.floor(Date.now() / 864e5) * perGiro) % cfg.query.length;
+    queries = Array.from({ length: Math.min(perGiro, cfg.query.length) }, (_, i) => cfg.query[(inizio + i) % cfg.query.length]);
+  }
   for (let g = 1; g <= giri && queries.length; g++) {
     const pagine = [];
     for (const q of queries) {
       usate.add(q);
       try {
-        if (T) { for (const r of await tavily(q, 5)) if (r.url && !viste.has(r.url) && pagine.length < maxPag) { viste.add(r.url); pagine.push(r) } }
+        if (T) { for (const r of await tavily(q, nRis)) if (r.url && !viste.has(r.url) && pagine.length < maxPag) { viste.add(r.url); pagine.push(r) } }
         else { trovati.push(...await geminiCerca(q)); await pausa(4000) }
         ok++;
       } catch (e) { console.error("agente:", e.message) }
     }
-    const testi = [];
+    let testi = [];
     for (const r of pagine) {
-      let t = r.content || "";
-      try { t = testo(await scarica(r.url)).slice(0, 3500) } catch { }
+      let t = r.content || "", h = "";
+      try { h = await scarica(r.url); t = testo(h).slice(0, DEEP ? 3000 : 3500) } catch { }
       testi.push(`\nFONTE: ${r.url}\n${t}\n`);
+      if (DEEP && h) for (const u of linkUtili(h, r.url, D.link_per_pagina)) {
+        if (viste.has(u)) continue; viste.add(u);
+        try { testi.push(`\nFONTE: ${u}\n${testo(await scarica(u)).slice(0, 1800)}\n`) } catch { }
+      }
     }
+    if (DEEP) testi = testi.filter(t => KW.test(t));
     for (const gr of testi.length ? gruppi(testi) : []) {
       try { trovati.push(...estrai(await chat(`Dal testo di queste pagine estrai i concorsi di composizione musicale. ${schema}\n\nTESTO:\n${gr}`), "agente")); ok++ } catch (e) { console.error("agente:", e.message) }
       await pausa(4000);
@@ -145,13 +184,14 @@ async function agente() {
     }
   }
   if (!ok) throw new Error("Agente: nessuna ricerca è riuscita (controlla le chiavi e i modelli)");
-  console.log(`agente: ${usate.size} query, ${viste.size} pagine lette`);
+  console.log(`agente${DEEP ? " (approfondita)" : ""}: ${usate.size} query, ${viste.size} pagine lette`);
   return trovati;
 }
-const vecchi = fs.existsSync("data/concorsi.json") ? JSON.parse(fs.readFileSync("data/concorsi.json", "utf8")).concorsi || [] : [];
-const GR = gruppi(cfg.siti.length ? await leggiSiti() : []);
-console.log("Gruppi di pagine da analizzare:", GR.length);
-const lavori = [["gemini", () => perGruppi(g => gemini(g))], ["claude", () => perGruppi(g => claude(g))], ["agente", agente], ...cfg.compatibili.map(p => [p.nome, () => perGruppi(g => compat(p, g))])];
+const prev = fs.existsSync("data/concorsi.json") ? JSON.parse(fs.readFileSync("data/concorsi.json", "utf8")) : {};
+const vecchi = prev.concorsi || [];
+const GR = gruppi(!DEEP && cfg.siti.length ? await leggiSiti() : []);
+if (!DEEP) console.log("Gruppi di pagine da analizzare:", GR.length); else console.log("Ricerca approfondita: solo agente con parole chiave");
+const lavori = DEEP ? [["agente", agente]] : [["gemini", () => perGruppi(g => gemini(g))], ["claude", () => perGruppi(g => claude(g))], ["agente", agente], ...cfg.compatibili.map(p => [p.nome, () => perGruppi(g => compat(p, g))])];
 const nuovi = []; let tentati = 0, riusciti = 0;
 for (const [nome, f] of lavori) {
   try { const r = await f(); if (r === null) continue; tentati++; riusciti++; nuovi.push(...r); console.log(nome + ": " + r.length + " concorsi") }
@@ -161,8 +201,8 @@ if (!riusciti) { console.error(tentati ? "Tutti i provider hanno dato errore (ve
 const mappa = new Map();
 for (const c of [...vecchi, ...nuovi.map(pulisci)]) {
   if (!c || (c.deadline && c.deadline < oggi)) continue;
-  const key = c.name.toLowerCase(); if (!mappa.has(key)) mappa.set(key, c);
+  const key = nrm(c.name); if (key && !mappa.has(key)) mappa.set(key, c);
 }
 fs.mkdirSync("data", { recursive: true });
-fs.writeFileSync("data/concorsi.json", JSON.stringify({ aggiornato: oggi, concorsi: [...mappa.values()] }, null, 1));
+fs.writeFileSync("data/concorsi.json", JSON.stringify({ aggiornato: oggi, approfondita: DEEP ? oggi : (prev.approfondita || ""), concorsi: [...mappa.values()] }, null, 1));
 console.log(`Concorsi aperti: ${mappa.size}`);

@@ -1,16 +1,12 @@
 {
  "siti": [
-  "https://live-composers.pantheonsite.io/",
-  "https://ulysses-platform.eu/upcoming-and-open-opportunities",
-  "https://scorefol.io/opportunities/category/composition-competitions",
-  "https://composersforum.org/opportunities",
-  "http://www.cidim.it/cidim/content/314710",
-  "https://www.wfimc.org/",
   "https://www.musicalchairs.info/composer/competitions",
-  "https://www.cmc.ie/opportunities/composition-competitions",
-  "https://www.impuls.cc/competition",
-  "https://www.composition.org/resources/current-calls-and-opportunities-for-composers/",
-  "https://miz.org/en/musical-life/institutions/music-competitions/composers"
+  "https://live-composers.pantheonsite.io/opps/results/taxonomy%3A1",
+  "https://live-composers.pantheonsite.io/opps/results/taxonomy%3A2",
+  "https://live-composers.pantheonsite.io/opps/results/taxonomy%3A3",
+  "https://live-composers.pantheonsite.io/opps/results/taxonomy%3A5",
+  "https://composersforum.org/opportunities",
+  "http://www.cidim.it/cidim/content/314710"
  ],
  "query": [
   "bando concorso di composizione 2027",
@@ -266,5 +262,41 @@
   ]
  },
  "google_client_id": "154256464082-qduuq5r081ol16argv9748hin8unb9dt.apps.googleusercontent.com",
- "android_apk_url": ""
+ "android_apk_url": "",
+ "approfondita": {
+  "giri": 3,
+  "query_per_giro": 16,
+  "risultati_per_query": 8,
+  "pagine_per_giro": 30,
+  "link_per_pagina": 2,
+  "parole_chiave_base": [
+   "Composition Competition",
+   "Call for Scores",
+   "Call for Works",
+   "Call for Submissions",
+   "Composition Prize",
+   "Composition Award",
+   "Composers Open Call",
+   "Commission Competition",
+   "International Composer Competition",
+   "Concorso di composizione",
+   "Bando concorso di composizione",
+   "Premio di composizione",
+   "Concours de composition",
+   "Kompositionswettbewerb",
+   "Concurso de composición"
+  ],
+  "contesti": [
+   "wind orchestra",
+   "wind band",
+   "symphonic band",
+   "clarinet",
+   "chamber ensemble",
+   "orchestra",
+   "unpublished work",
+   "open to all ages",
+   "no entry fee",
+   "international"
+  ]
+ }
 }
