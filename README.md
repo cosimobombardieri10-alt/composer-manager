@@ -22,3 +22,5 @@ Actions → Ricerca concorsi → Run workflow. Non usare «Re-run» sulle vecchi
 
 ## Ricerca approfondita
 Workflow `.github/workflows/approfondita.yml` (ogni domenica e a richiesta: Actions → Ricerca approfondita → Run workflow). Combina parole chiave come Composition Competition, Call for Scores, Call for Works con anno e organico, legge le pagine trovate, segue i collegamenti ai bandi e aggiunge i concorsi a `data/concorsi.json`. Richiede `TAVILY_API_KEY` (consigliata) oppure `GEMINI_API_KEY`. Le parole chiave si modificano in `config.json`, sezione `"approfondita"`.
+
+https://cosimobombardieri10-alt.github.io/composer-manager/
